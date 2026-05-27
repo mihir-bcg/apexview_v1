@@ -1,0 +1,1771 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Apex Risk Register | JSSL</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Glacial Indifference';src:url('https://db.onlinewebfonts.com/t/752081dc8e4cf2c2ab944fcaed9ba1df.woff2') format('woff2');font-weight:400}
+@font-face{font-family:'Glacial Indifference';src:url('https://db.onlinewebfonts.com/t/49e2b19d5095f28f4e2cff22ec08a74a.woff2') format('woff2');font-weight:700}
+
+:root{
+  --bg:#EEF1F8;--white:#fff;
+  --deep:#274a9b;--deep-pale:rgba(39,74,155,.07);--deep-pale2:rgba(39,74,155,.16);
+  --red:#d93025;--amber:#e07b00;--grn:#1a9954;
+  --txt:#1a2340;--txt2:#3a4e78;--txt3:#7a8fb5;
+  --bdr:rgba(39,74,155,.13);--bdr2:rgba(39,74,155,.22);
+  --sh:0 1px 8px rgba(39,74,155,.09);--sh2:0 4px 20px rgba(39,74,155,.15);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--white);border-bottom:1.5px solid var(--bdr);padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:var(--sh)}
+.top-left{display:flex;align-items:center;gap:0}
+.jssl-logo{height:40px;width:auto;object-fit:contain;flex-shrink:0}
+.top-divider{width:1px;height:34px;background:var(--bdr2);margin:0 16px}
+.apex-block{display:flex;flex-direction:column;justify-content:center;margin-right:20px}
+.apex{font-family:'DM Serif Display',serif;font-size:17px;color:var(--deep);line-height:1.1}
+.apex-sub{font-size:7.5px;font-weight:700;color:var(--txt3);letter-spacing:.18em;text-transform:uppercase;margin-top:1px}
+.top-divider2{width:1px;height:34px;background:var(--bdr2);margin:0 0 0 4px}
+/* Project dropdown */
+.proj-wrap{position:relative;margin-left:16px}
+.proj-sel{display:flex;align-items:center;gap:8px;background:var(--deep-pale);border:1.5px solid var(--bdr2);border-radius:7px;padding:5px 12px;cursor:pointer;min-width:240px;user-select:none;transition:all .15s}
+.proj-sel:hover,.proj-sel.open{border-color:var(--deep);background:var(--deep-pale2)}
+.proj-code{font-size:10px;font-weight:800;color:var(--deep);flex-shrink:0}
+.proj-name{font-size:10px;font-weight:600;color:var(--txt2);flex:1}
+.proj-status-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.proj-arrow{font-size:9px;color:var(--txt3);transition:transform .15s;flex-shrink:0}
+.proj-sel.open .proj-arrow{transform:rotate(180deg)}
+.proj-dd{display:none;position:absolute;top:calc(100% + 5px);left:0;min-width:240px;background:var(--white);border:1.5px solid var(--bdr2);border-radius:9px;box-shadow:0 8px 28px rgba(39,74,155,.18);z-index:400;overflow:hidden}
+.proj-dd.show{display:block}
+.proj-opt{display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer;border-bottom:1px solid var(--bdr);transition:background .12s}
+.proj-opt:last-child{border-bottom:none}
+.proj-opt:hover,.proj-opt.active{background:var(--deep-pale)}
+.proj-opt-code{font-size:10px;font-weight:800;color:var(--deep);width:36px;flex-shrink:0}
+.proj-opt-name{font-size:10.5px;font-weight:600;color:var(--txt2);flex:1}
+.proj-opt-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.top-right{display:flex;align-items:center;gap:10px}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.date-chip{font-size:11px;color:var(--txt3);background:var(--deep-pale);padding:5px 14px;border-radius:20px;font-family:'DM Mono',monospace}
+.data-chip{font-size:10px;color:var(--grn);background:rgba(26,153,84,.07);border:1px solid rgba(26,153,84,.2);padding:4px 12px;border-radius:20px;font-family:'DM Mono',monospace;white-space:nowrap}
+.data-chip{font-size:10px;color:var(--txt3);background:rgba(26,153,84,.08);border:1px solid rgba(26,153,84,.2);padding:4px 12px;border-radius:20px;font-family:'DM Mono',monospace;white-space:nowrap}
+
+/* ── SNAPSHOT BOX ── */
+.snapshot{background:var(--white);border-bottom:1.5px solid var(--bdr);padding:14px 32px;display:grid;grid-template-columns:1fr 1fr 1fr 2.5fr;gap:0;align-items:start}
+.snap-col{padding:0 28px 0 0}
+.snap-col:last-child{padding-right:0;padding-left:0}
+.snap-lbl{font-size:8px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.snap-val{font-size:13px;font-weight:700;color:var(--txt);line-height:1.2}
+.snap-sub{font-size:10px;color:var(--txt3);margin-top:2px}
+.snap-val.red{color:var(--red)}
+.pipe{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:6px 0 7px}
+.pipe-seg{display:flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;padding:0 6px}
+.pipe-seg.pale{color:var(--txt3)}
+.pipe-legend{display:flex;gap:12px;flex-wrap:wrap}
+.pipe-leg{display:flex;align-items:center;gap:4px;font-size:8.5px;font-weight:600;color:var(--txt3)}
+.pipe-leg-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.page{max-width:960px;margin:0 auto;padding:32px 24px 60px}
+
+/* ── SITUATION BANNER ── */
+.situation{background:var(--deep);border-radius:14px;padding:28px 32px;margin-bottom:28px;box-shadow:var(--sh2)}
+.sit-eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.sit-tag{font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5);font-family:'Outfit',sans-serif}
+.sit-dot{width:5px;height:5px;border-radius:50%;background:var(--red);animation:blink 2s infinite}
+.sit-headline{font-family:'DM Serif Display',serif;font-size:26px;color:#fff;line-height:1.25;margin-bottom:14px}
+.sit-headline span.red{color:#ff8f8f}
+.sit-headline span.amber{color:#ffd080}
+.sit-body{font-family:'Glacial Indifference','Outfit',sans-serif;font-size:14px;color:rgba(255,255,255,.82);line-height:1.85;margin-bottom:20px}
+.sit-body strong{color:#fff;font-weight:700}
+.sit-actions{display:flex;gap:10px;flex-wrap:wrap}
+.sit-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 20px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:'Outfit',sans-serif;transition:all .15s}
+.sit-btn.primary{background:#fff;color:var(--deep)}
+.sit-btn.primary:hover{background:#e8edf8}
+.sit-btn.ghost{background:rgba(255,255,255,.12);color:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.2)}
+.sit-btn.ghost:hover{background:rgba(255,255,255,.2)}
+.sit-btn.fired{background:rgba(26,153,84,.2);color:#7fffc0;border:1px solid rgba(26,153,84,.3);cursor:default}
+
+/* ── BIG 3 NUMBERS ── */
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px}
+.big-card{background:var(--white);border:1px solid var(--bdr);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.big-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;border-radius:12px 12px 0 0}
+.big-card.red::before{background:var(--red)}
+.big-card.amber::before{background:var(--amber)}
+.big-card.blue::before{background:var(--deep)}
+.big-num{font-family:'DM Serif Display',serif;font-size:48px;line-height:1;margin-bottom:6px}
+.big-card.red .big-num{color:var(--red)}
+.big-card.amber .big-num{color:var(--amber)}
+.big-card.blue .big-num{color:var(--deep)}
+.big-label{font-size:13px;font-weight:600;color:var(--txt);margin-bottom:4px}
+.big-sub{font-size:11px;color:var(--txt3);line-height:1.5}
+
+/* ── SECTION HEADER ── */
+.sec-hdr{display:flex;align-items:center;gap:10px;margin:32px 0 14px}
+.sec-hdr-title{font-family:'DM Serif Display',serif;font-size:18px;color:var(--txt)}
+.sec-hdr::after{content:'';flex:1;height:1px;background:var(--bdr)}
+
+/* ── WHAT'S BLOCKED ── */
+.blocked-list{display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+.blocked-item{background:var(--white);border:1px solid var(--bdr);border-radius:10px;padding:18px 20px;box-shadow:var(--sh);display:grid;grid-template-columns:auto 1fr auto;align-items:start;gap:16px;transition:box-shadow .18s,border-color .18s;position:relative}
+.blocked-item:hover{box-shadow:var(--sh2);border-color:var(--bdr2)}
+.blocked-item.crit{border-left:4px solid var(--red)}
+.blocked-item.high{border-left:4px solid var(--amber)}
+.blocked-item.crit:hover{border-color:rgba(217,48,37,.35)}
+.blocked-item.high:hover{border-color:rgba(224,123,0,.35)}
+.blocked-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;margin-top:2px}
+.icon-red{background:rgba(217,48,37,.09)}
+.icon-amber{background:rgba(224,123,0,.09)}
+.blocked-body{min-width:0}
+.blocked-title{font-size:13px;font-weight:600;color:var(--txt);margin-bottom:3px}
+.blocked-desc{font-size:12px;color:var(--txt3);line-height:1.6}
+/* action row — hidden until hover */
+.blocked-actions{display:flex;gap:7px;margin-top:11px;padding-top:10px;border-top:1px solid var(--bdr);opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s;pointer-events:none}
+.blocked-item:hover .blocked-actions{opacity:1;transform:translateY(0);pointer-events:all}
+.ba-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 13px;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;border:none;font-family:'Outfit',sans-serif;transition:all .15s;white-space:nowrap}
+.ba-btn.internal{background:var(--deep-pale2);color:var(--deep)}
+.ba-btn.internal:hover{background:var(--deep);color:#fff}
+.ba-btn.external{background:rgba(217,48,37,.09);color:var(--red);border:1px solid rgba(217,48,37,.2)}
+.ba-btn.external:hover{background:var(--red);color:#fff}
+.ba-btn.fired{background:rgba(26,153,84,.1);color:var(--grn);border:1px solid rgba(26,153,84,.25);cursor:default}
+.blocked-right{text-align:right;flex-shrink:0}
+.blocked-mt{font-family:'DM Serif Display',serif;font-size:22px;line-height:1}
+.blocked-mt.red{color:var(--red)}
+.blocked-mt.amber{color:var(--amber)}
+.blocked-mt-lbl{font-size:10px;color:var(--txt3);margin-top:2px}
+
+/* ── PROOF STRIP ── */
+.proof-strip{background:var(--white);border:1px solid var(--bdr);border-radius:12px;overflow:hidden;box-shadow:var(--sh);margin-bottom:28px}
+.proof-hdr{padding:16px 22px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between}
+.proof-hdr-title{font-size:13px;font-weight:600;color:var(--txt)}
+.proof-hdr-sub{font-size:11px;color:var(--txt3)}
+.proof-body{padding:20px 22px}
+.proof-timeline{position:relative;padding-left:28px}
+.proof-line{position:absolute;left:9px;top:10px;bottom:10px;width:1.5px;background:var(--bdr2)}
+.proof-step{position:relative;margin-bottom:20px}
+.proof-step:last-child{margin-bottom:0}
+.proof-dot{position:absolute;left:-24px;top:3px;width:10px;height:10px;border-radius:50%;border:2px solid var(--white);box-shadow:0 0 0 2px currentColor}
+.proof-dot.red{color:var(--red);background:var(--red)}
+.proof-dot.amber{color:var(--amber);background:var(--amber)}
+.proof-dot.blue{color:var(--deep);background:var(--deep)}
+.proof-step-title{font-size:12px;font-weight:600;color:var(--txt);margin-bottom:2px}
+.proof-step-body{font-size:11.5px;color:var(--txt3);line-height:1.6}
+.proof-step-body strong{color:var(--txt);font-weight:600}
+
+/* ── REVISION CHART ── */
+.chart-card{background:var(--white);border:1px solid var(--bdr);border-radius:12px;padding:20px 22px;box-shadow:var(--sh);margin-bottom:28px}
+.chart-title{font-size:13px;font-weight:600;color:var(--txt);margin-bottom:3px}
+.chart-sub{font-size:11px;color:var(--txt3);margin-bottom:16px;line-height:1.5}
+
+/* ── RM ZONE BAR ── */
+.rm-card{background:var(--white);border:1px solid var(--bdr);border-radius:12px;overflow:hidden;box-shadow:var(--sh);margin-bottom:28px}
+.rm-hdr{padding:16px 22px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between}
+.rm-hdr-title{font-size:13px;font-weight:600;color:var(--txt)}
+.rm-month-row{display:grid;grid-template-columns:80px 1fr 100px;align-items:center;gap:16px;padding:16px 22px;border-bottom:1px solid var(--bdr)}
+.rm-month-row:last-child{border-bottom:none}
+.rm-month-lbl{font-family:'DM Serif Display',serif;font-size:18px;color:var(--txt)}
+.rm-month-sub{font-size:10px;color:var(--txt3);margin-top:2px}
+.rm-bar-wrap{position:relative}
+.rm-bar-bg{height:16px;background:var(--deep-pale2);border-radius:6px;overflow:hidden;display:flex}
+.rm-seg{height:100%}
+.rm-seg.grn{background:var(--grn)}
+.rm-seg.amb{background:var(--amber)}
+.rm-seg.red{background:var(--red)}
+.rm-bar-note{font-size:10px;color:var(--txt3);margin-top:5px}
+.rm-bar-note strong{color:var(--txt)}
+.rm-month-val{text-align:right}
+.rm-val-num{font-family:'DM Serif Display',serif;font-size:20px;line-height:1}
+.rm-val-lbl{font-size:10px;color:var(--txt3);margin-top:2px}
+.rm-legend{display:flex;gap:14px;padding:12px 22px;border-top:1px solid var(--bdr);flex-wrap:wrap}
+.rm-leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--txt3)}
+.rm-leg-dot{width:8px;height:8px;border-radius:50%}
+
+/* ── WHAT DLF MUST DO ── */
+.action-list{display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+.action-item{background:var(--white);border:1px solid var(--bdr);border-radius:10px;padding:18px 20px;box-shadow:var(--sh);display:flex;align-items:flex-start;gap:16px}
+.action-num{width:32px;height:32px;border-radius:50%;background:var(--deep);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:16px;flex-shrink:0;margin-top:1px}
+.action-body{flex:1}
+.action-title{font-size:13px;font-weight:600;color:var(--txt);margin-bottom:3px}
+.action-desc{font-size:12px;color:var(--txt3);line-height:1.6}
+.action-deadline{font-size:10px;font-weight:600;color:var(--red);margin-top:6px;font-family:'DM Mono',monospace}
+.action-right{flex-shrink:0}
+
+/* ── NOTICE CARD ── */
+.notice-card{background:var(--deep-pale);border:1px solid var(--bdr2);border-left:4px solid var(--deep);border-radius:10px;padding:20px 22px;margin-bottom:28px}
+.notice-label{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--deep);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.notice-label::after{content:'';flex:1;height:1px;background:var(--bdr2)}
+.notice-body{font-family:'Glacial Indifference','Outfit',sans-serif;font-size:12.5px;color:var(--txt2);line-height:1.9}
+.notice-body strong{color:var(--txt);font-weight:700}
+.notice-footer{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--bdr)}
+.notice-note{font-size:10px;color:var(--txt3)}
+.copy-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 16px;border-radius:6px;font-size:10px;font-weight:600;cursor:pointer;border:1.5px solid var(--bdr2);background:var(--white);color:var(--txt2);font-family:'Outfit',sans-serif;transition:all .15s}
+.copy-btn:hover{background:var(--deep);color:#fff;border-color:var(--deep)}
+.copy-btn.copied{background:var(--grn);color:#fff;border-color:var(--grn)}
+
+/* ── CHANGES COUNT VISUAL ── */
+.changes-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px}
+.chg-card{background:var(--white);border:1px solid var(--bdr);border-radius:10px;padding:16px 18px;box-shadow:var(--sh);text-align:center}
+.chg-num{font-family:'DM Serif Display',serif;font-size:36px;color:var(--red);line-height:1;margin-bottom:4px}
+.chg-lbl{font-size:11px;font-weight:500;color:var(--txt2);line-height:1.4}
+
+/* ── HOLDS VISUAL ── */
+.holds-card{background:var(--white);border:1px solid var(--bdr);border-radius:12px;padding:20px 22px;box-shadow:var(--sh);margin-bottom:28px}
+.hold-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--bdr)}
+.hold-row:last-child{border-bottom:none}
+.hold-zone{width:72px;font-size:10px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.06em;flex-shrink:0}
+.hold-bar-wrap{flex:1}
+.hold-bar{height:10px;border-radius:4px;background:var(--red)}
+.hold-days{font-family:'DM Mono',monospace;font-size:10px;font-weight:600;color:var(--red);width:56px;text-align:right;flex-shrink:0}
+
+/* ── FOOTER ── */
+
+/* ── ACTION MODAL ─────────────────────────────────────────────────────────── */
+.am-overlay{display:none;position:fixed;inset:0;background:rgba(15,20,40,.55);z-index:1000;align-items:center;justify-content:center;padding:24px}
+.am-overlay.open{display:flex}
+.am-box{background:var(--white);border-radius:14px;width:100%;max-width:740px;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 12px 48px rgba(39,74,155,.22);position:relative;z-index:1001}
+.am-hdr{padding:18px 44px 16px 22px;border-bottom:1px solid var(--bdr);flex-shrink:0}
+.am-eyebrow{display:none}
+.am-eyebrow span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red)}
+.am-title{font-size:15px;font-weight:700;color:var(--txt);line-height:1.4;padding-right:28px}
+.am-close{position:absolute;top:14px;right:14px;background:none;border:none;font-size:16px;color:var(--txt3);cursor:pointer;padding:5px 7px;border-radius:4px;transition:background .12s;z-index:10;line-height:1}
+.am-close:hover{background:var(--deep-pale);color:var(--txt)}
+.am-body{overflow-y:auto;overflow-x:hidden;padding:18px 22px;display:flex;flex-direction:column;gap:14px;flex:1;min-height:0;height:0;-webkit-overflow-scrolling:touch}
+/* track headers */
+.am-track{border:1px solid var(--bdr);border-radius:10px;overflow:hidden;max-height:340px;display:flex;flex-direction:column}
+.am-track-hdr{display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.am-track-hdr.internal{background:var(--deep-pale2);color:var(--deep)}
+.am-track-hdr.external{background:rgba(217,48,37,.07);color:var(--red)}
+.am-track-hdr span{font-size:13px}
+/* action steps */
+.am-steps{display:flex;flex-direction:column;gap:0;overflow-y:auto;flex:1}
+.am-step{display:grid;grid-template-columns:110px 1fr 88px;gap:0;border-top:1px solid var(--bdr);align-items:stretch;min-width:0}
+.am-step:first-child{border-top:none}
+.am-cell{padding:10px 14px;font-size:11px;line-height:1.55}
+.am-cell.who{font-weight:700;color:var(--txt);border-right:1px solid var(--bdr);background:rgba(39,74,155,.02);display:flex;align-items:flex-start;padding-top:11px}
+.am-cell.what{color:var(--txt2);border-right:1px solid var(--bdr);min-width:0;word-wrap:break-word}
+.am-cell.what strong{color:var(--txt);font-weight:700;display:block;margin-bottom:2px}
+
+.am-cell.when{font-family:'DM Mono',monospace;font-size:10px;font-weight:700;color:var(--red);display:flex;align-items:flex-start;padding-top:12px;line-height:1.4}
+.am-cell.when.ok{color:var(--grn)}
+.am-cell.when.warn{color:var(--amber)}
+/* copy strip */
+.am-copy-strip{display:flex;align-items:center;justify-content:space-between;padding:12px 22px;background:var(--deep-pale);border-top:1px solid var(--bdr);flex-shrink:0}
+.am-copy-note{font-size:10px;color:var(--txt3)}
+.am-copy-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 14px;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;border:1.5px solid var(--bdr2);background:var(--white);color:var(--txt2);font-family:'Outfit',sans-serif;transition:all .15s}
+.am-copy-btn:hover{background:var(--deep);color:#fff;border-color:var(--deep)}
+.am-copy-btn.copied{background:var(--grn);color:#fff;border-color:var(--grn)}
+
+.page-footer{text-align:center;padding:24px;font-size:10px;color:var(--txt3);border-top:1px solid var(--bdr);margin-top:8px}
+
+/* ── TOAST ── */
+.toast-wrap{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:7px}
+.toast{background:var(--white);border:1.5px solid var(--bdr2);border-left:3px solid var(--grn);padding:10px 16px;border-radius:8px;font-size:12px;color:var(--txt);min-width:260px;box-shadow:var(--sh2);display:flex;align-items:center;gap:8px;animation:slideIn .25s ease}
+@keyframes slideIn{from{transform:translateX(20px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:rgba(39,74,155,.15);border-radius:3px}
+
+/* ── HOLD STATUS BAR ─────────────────────────────────────────────────────── */
+.hold-bar-card{background:var(--white);border:1px solid var(--bdr);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:28px}
+.hbc-bar-wrap{position:relative}
+.hbc-bar{display:flex;height:40px;border-radius:8px;overflow:hidden;cursor:pointer;gap:2px;margin-bottom:10px}
+.hbc-seg{height:100%;transition:opacity .15s;flex-shrink:0}
+.hbc-seg:hover{opacity:.8}
+.hbc-labels{display:flex;gap:2px;align-items:flex-start}
+.hbc-lbl-seg{display:flex;flex-direction:column;align-items:center;padding:4px 2px;min-width:0;overflow:hidden}
+.hbc-count{font-family:'DM Mono',monospace;font-size:11px;font-weight:700;color:var(--txt)}
+.hbc-name{font-size:9px;color:var(--txt3);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;text-align:center}
+.hbc-insight{margin-top:14px;padding-top:12px;border-top:1px solid var(--bdr);font-size:12px;color:var(--txt2);line-height:1.65}
+.hbc-insight strong{color:var(--red);font-weight:700}
+.hbc-tooltip{display:none;position:absolute;background:var(--white);border:1.5px solid var(--bdr2);border-radius:8px;padding:10px 14px;box-shadow:0 6px 20px rgba(39,74,155,.15);z-index:500;max-width:280px;font-size:11px;color:var(--txt2);line-height:1.6;pointer-events:none;top:-110px;left:0}
+
+/* ── REVISED ACTION ITEMS ─────────────────────────────────────────────────── */
+.action-btn-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.action-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:6px;font-size:10px;font-weight:700;cursor:pointer;border:none;font-family:'Outfit',sans-serif;transition:all .15s;text-decoration:none;white-space:nowrap}
+.action-btn.mail{background:var(--deep-pale2);color:var(--deep);border:1.5px solid var(--bdr2)}
+.action-btn.mail:hover{background:var(--deep);color:#fff}
+.action-btn.escalate{background:rgba(217,48,37,.08);color:var(--red);border:1.5px solid rgba(217,48,37,.2)}
+.action-btn.escalate:hover{background:var(--red);color:#fff}
+.action-btn.internal{background:rgba(26,153,84,.08);color:var(--grn);border:1.5px solid rgba(26,153,84,.2)}
+.action-btn.internal:hover{background:var(--grn);color:#fff}
+.action-contact{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:10px;color:var(--txt3)}
+.action-contact strong{color:var(--txt2);font-weight:600}
+
+
+/* ── SCROLL TO TOP ────────────────────────────────────────────────────────── */
+.scroll-top{display:none;position:fixed;bottom:28px;right:28px;width:40px;height:40px;border-radius:50%;background:var(--deep);color:#fff;border:none;font-size:16px;cursor:pointer;box-shadow:0 4px 14px rgba(39,74,155,.35);z-index:500;align-items:center;justify-content:center;transition:all .2s;line-height:1}
+.scroll-top:hover{background:var(--deep-dk);transform:translateY(-2px);box-shadow:0 6px 18px rgba(39,74,155,.45)}
+.scroll-top.visible{display:flex}
+/* Brief links */
+.sit-body a.bl{color:#a8c4ff;font-weight:700;text-decoration:none;border-bottom:1px solid rgba(168,196,255,.35);cursor:pointer;transition:border-color .15s}
+.sit-body a.bl:hover{border-bottom-color:rgba(168,196,255,.8)}
+.sit-body a.bl.red{color:#ffaaaa;border-bottom-color:rgba(255,170,170,.35)}
+.sit-body a.bl.red:hover{border-bottom-color:rgba(255,170,170,.8)}
+.sit-body a.bl.amb{color:#ffd580;border-bottom-color:rgba(255,213,128,.35)}
+.sit-body a.bl.amb:hover{border-bottom-color:rgba(255,213,128,.8)}
+
+
+/* ══════════════════════════════════════════════════════════════
+   MOBILE — iPhone 16 reference (393px viewport)
+   All rules scoped to max-width:430px — desktop untouched
+══════════════════════════════════════════════════════════════ */
+@media (max-width: 430px) {
+
+  /* ── TOPBAR ── */
+  .topbar{padding:0 14px;height:auto;min-height:52px;flex-wrap:nowrap;gap:8px}
+  .top-left{gap:0;flex:1;min-width:0;overflow:hidden}
+  .jssl-logo{height:30px}
+  .top-divider{margin:0 10px;height:28px}
+  .apex-block{margin-right:10px}
+  .apex{font-size:14px}
+  .apex-sub{font-size:6.5px}
+  .top-divider2{display:none}
+  .proj-wrap{display:none}
+  .top-right{display:none}
+  .mob-menu-btn{display:flex !important;flex-shrink:0;margin-left:auto}
+  .date-chip{font-size:9px;padding:4px 8px}
+
+  /* ── SNAPSHOT ── */
+  .snapshot{grid-template-columns:1fr 1fr;gap:0;padding:12px 16px;row-gap:12px}
+  .snap-col{padding:0 12px 0 0}
+  .snap-col:nth-child(2){padding:0 0 0 12px;border-left:1px solid var(--bdr)}
+  .snap-col:nth-child(3){padding:0 12px 0 0;border-top:1px solid var(--bdr);padding-top:10px}
+  .snap-col:last-child{grid-column:1/-1;padding:10px 0 0;border-top:1px solid var(--bdr)}
+  .snap-val{font-size:12px}
+  .pipe{height:18px;margin:5px 0 5px}
+  .pipe-seg{font-size:7.5px}
+
+  /* ── PAGE ── */
+  .page{padding:18px 14px 60px}
+
+  /* ── BRIEF ── */
+  .situation{padding:20px 18px;border-radius:10px}
+  .sit-headline{font-size:20px;line-height:1.3;margin-bottom:12px}
+  .sit-body{font-size:12.5px;line-height:1.75;margin-bottom:16px}
+  .sit-actions{flex-direction:column;gap:8px}
+  .sit-btn{width:100%;justify-content:center;padding:10px 16px}
+
+  /* ── BIG 3 CARDS ── */
+  .big3{grid-template-columns:1fr;gap:10px}
+  .big-num{font-size:32px;word-break:break-word}
+
+  /* ── SECTION HEADER ── */
+  .sec-hdr{margin:22px 0 12px}
+  .sec-hdr-title{font-size:14px;word-break:break-word}
+
+  /* ── BLOCKED ITEMS ── */
+  .blocked-item{grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:10px 12px;padding:14px 16px}
+  .blocked-right{grid-column:2;grid-row:1;text-align:right}
+  .blocked-body{grid-column:1/-1}
+  .blocked-mt{font-size:18px}
+  .blocked-actions{opacity:1;transform:none;pointer-events:all;flex-wrap:wrap}
+  .ba-btn{font-size:10px;padding:6px 12px}
+
+  /* ── HOLD BAR ── */
+  .hold-bar-card{padding:16px}
+  .hbc-bar{height:32px}
+  .hbc-count{font-size:10px}
+  .hbc-name{font-size:7.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hbc-insight{font-size:11px}
+
+  /* ── RM BARS ── */
+  .rm-month-row{grid-template-columns:70px 1fr;gap:10px;padding:12px 16px}
+  .rm-month-val{display:none}
+  .rm-month-lbl{font-size:16px}
+  .rm-month-sub{font-size:9px}
+  .rm-bar-note{font-size:9.5px}
+  .rm-hdr{padding:12px 16px;flex-direction:column;align-items:flex-start;gap:4px}
+  .rm-legend{padding:10px 16px;gap:10px}
+  .rm-leg{font-size:10px}
+
+  /* ── ACTION ITEMS ── */
+  .action-item{flex-direction:column;gap:10px;padding:16px}
+  .action-num{width:28px;height:28px;font-size:14px}
+  .action-title{font-size:12px}
+  .action-desc{font-size:11px}
+  .action-contact{font-size:10px}
+  .action-btn-row{flex-wrap:wrap}
+  .action-btn{font-size:10px;padding:6px 10px;min-width:0}
+
+  /* ── NOTICE CARD ── */
+  .notice-card{padding:14px 16px}
+  .notice-body{font-size:11.5px;line-height:1.75}
+  .notice-footer{flex-direction:column;gap:8px;align-items:flex-start}
+  .copy-btn{width:100%;justify-content:center}
+  .notice-body table{font-size:10px;display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .notice-body table th,
+  .notice-body table td{padding:5px 7px}
+
+  /* ── PROOF TIMELINE ── */
+  .proof-strip{border-radius:8px}
+  .proof-hdr{padding:12px 16px;flex-direction:column;align-items:flex-start;gap:4px}
+  .proof-body{padding:14px 16px}
+  .proof-timeline{padding-left:22px}
+  .proof-step-title{font-size:11.5px}
+  .proof-step-body{font-size:11px;word-break:break-word}
+
+  /* ── MODAL ── */
+  /* ── ACTION MODAL MOBILE ── */
+  .am-overlay{padding:0;align-items:flex-end;padding-top:60px}
+  .am-box{height:75vh;border-radius:14px 14px 0 0;width:100%;max-width:100%;display:flex;flex-direction:column}
+  .am-hdr{padding:14px 48px 12px 16px}
+  .am-title{font-size:13px;line-height:1.35}
+  .am-close{top:12px;right:12px;font-size:18px;padding:6px 8px;
+    background:var(--deep-pale);border-radius:50%;color:var(--txt)}
+  .am-body{padding:10px;gap:10px;min-height:0;flex:1 1 0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  /* Tab switcher - mobile only */
+  .am-tab-bar{display:flex;gap:0;border:1.5px solid var(--bdr2);border-radius:8px;overflow:hidden;flex-shrink:0}
+  .am-tab{flex:1;padding:8px 10px;font-size:11px;font-weight:700;text-align:center;
+    cursor:pointer;color:var(--txt3);background:var(--white);border:none;
+    font-family:'Outfit',sans-serif;transition:all .15s}
+  .am-tab.active.internal{background:var(--deep);color:#fff}
+  .am-tab.active.external{background:var(--red);color:#fff}
+  /* Track visibility - controlled by tab */
+  .am-track{max-height:none}
+  .am-track.mob-hidden{display:none}
+  /* Stack WHO / WHAT / WHEN vertically on mobile */
+  .am-step{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--bdr)}
+  .am-cell{padding:8px 12px;font-size:11px;border-right:none !important;border-bottom:1px solid var(--bdr)}
+  .am-cell:last-child{border-bottom:none}
+  .am-cell.who{background:var(--deep-pale2);font-size:10px;font-weight:700;
+    color:var(--deep);padding:6px 12px}
+  .am-cell.when{font-size:10px;padding:6px 12px;background:rgba(39,74,155,.02)}
+  .am-track-hdr{padding:8px 12px;font-size:9px}
+  .am-copy-strip{padding:10px 12px;flex-direction:column;align-items:stretch;gap:8px}
+  .am-copy-note{font-size:9px;text-align:center}
+  .am-copy-btn{font-size:10px;padding:8px 12px;justify-content:center;width:100%}
+
+  /* ── MOBILE PROJ DROPDOWN FIX ── */
+  .mob-proj-bar{display:flex}
+  .proj-dd{position:fixed;top:auto;left:10px;right:10px;min-width:auto;z-index:500}
+
+  /* ── SCROLL TOP ── */
+  .scroll-top{width:36px;height:36px;font-size:14px;bottom:20px;right:16px}
+
+  /* ── PAGE FOOTER ── */
+  .page-footer{padding:16px;font-size:9px;text-align:center;line-height:1.6}
+}
+
+
+/* ── HOLD OUTCOME BREAKDOWN ──────────────────────────────────────────────── */
+.hbc-expand-btn{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:5px 14px;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;border:1.5px solid var(--bdr2);background:var(--white);color:var(--deep);font-family:'Outfit',sans-serif;transition:all .15s}
+.hbc-expand-btn:hover{background:var(--deep);color:#fff;border-color:var(--deep)}
+.hbc-outcome{display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--bdr)}
+.hbc-outcome.open{display:block}
+.hbc-outcome-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.hbc-outcome-card{border-radius:8px;padding:14px 16px;text-align:center}
+.hbc-outcome-card.mod{background:rgba(224,123,0,.07);border:1px solid rgba(224,123,0,.2)}
+.hbc-outcome-card.del{background:rgba(217,48,37,.07);border:1px solid rgba(217,48,37,.2)}
+.hbc-outcome-card.nc{background:var(--deep-pale);border:1px solid var(--bdr2)}
+.hbc-oc-num{font-family:'DM Serif Display',serif;font-size:28px;line-height:1;margin-bottom:4px}
+.hbc-oc-num.mod{color:var(--amber)}
+.hbc-oc-num.del{color:var(--red)}
+.hbc-oc-num.nc{color:var(--deep)}
+.hbc-oc-lbl{font-size:11px;font-weight:600;color:var(--txt);margin-bottom:3px}
+.hbc-oc-sub{font-size:9.5px;color:var(--txt3);line-height:1.5}
+.hbc-oc-zone{font-family:'DM Mono',monospace;font-size:8.5px;color:var(--txt3);margin-top:5px}
+.hbc-callout{background:rgba(217,48,37,.05);border:1px solid rgba(217,48,37,.18);border-left:3px solid var(--red);border-radius:6px;padding:10px 14px;font-size:11px;color:var(--txt2);line-height:1.65}
+.hbc-callout strong{color:var(--red);font-weight:700}
+@media(max-width:430px){
+  .hbc-outcome-grid{grid-template-columns:1fr;gap:8px}
+}
+
+
+/* ── MOBILE PROJECT BAR (hidden on desktop) ─────────────────────────────── */
+.mob-proj-bar{display:none;align-items:center;justify-content:space-between;
+  background:var(--white);border-bottom:1px solid var(--bdr);
+  padding:8px 16px;gap:10px}
+.mob-proj-info{display:flex;align-items:center;gap:8px;flex:1}
+.mob-proj-code{font-size:11px;font-weight:800;color:var(--deep)}
+.mob-proj-name{font-size:11px;font-weight:600;color:var(--txt2)}
+.mob-proj-change{display:flex;align-items:center;gap:5px;padding:5px 12px;
+  border-radius:6px;background:var(--deep-pale2);border:1.5px solid var(--bdr2);
+  font-size:10px;font-weight:700;color:var(--deep);cursor:pointer;
+  font-family:'Outfit',sans-serif;white-space:nowrap}
+.mob-proj-change:active{background:var(--deep);color:#fff}
+
+
+/* ── MOBILE HAMBURGER MENU ───────────────────────────────────────────────── */
+.mob-menu-btn{display:none;flex-direction:column;justify-content:center;
+  align-items:center;gap:5px;width:40px;height:40px;cursor:pointer;
+  flex-shrink:0;background:none;border:none;padding:0}
+.mob-menu-btn span{display:block;width:22px;height:2.5px;background:var(--deep);
+  border-radius:2px;transition:all .2s}
+.mob-drawer{display:flex;position:fixed;top:0;left:0;right:0;bottom:0;
+  z-index:600;pointer-events:none;visibility:hidden}
+.mob-drawer.open{pointer-events:all;visibility:visible}
+.mob-drawer-overlay{position:absolute;inset:0;background:rgba(15,20,40,.4);
+  opacity:0;transition:opacity .25s}
+.mob-drawer.open .mob-drawer-overlay{opacity:1}
+.mob-drawer-panel{position:absolute;top:0;right:0;width:80%;max-width:300px;
+  height:100%;background:var(--white);box-shadow:-4px 0 24px rgba(39,74,155,.18);
+  transform:translateX(100%);transition:transform .25s ease;
+  display:flex;flex-direction:column;overflow-y:auto}
+.mob-drawer.open .mob-drawer-panel{transform:translateX(0)}
+.mob-drawer-hdr{display:flex;align-items:center;justify-content:space-between;
+  padding:16px 18px;border-bottom:1px solid var(--bdr)}
+.mob-drawer-title{font-family:'DM Serif Display',serif;font-size:15px;color:var(--deep)}
+.mob-drawer-close{font-size:20px;color:var(--txt3);cursor:pointer;
+  background:none;border:none;padding:2px 6px;line-height:1}
+.mob-drawer-body{padding:18px;display:flex;flex-direction:column;gap:16px}
+.mob-drawer-section{display:flex;flex-direction:column;gap:6px}
+.mob-drawer-label{font-size:8.5px;font-weight:700;color:var(--txt3);
+  text-transform:uppercase;letter-spacing:.1em}
+.mob-drawer-val{font-size:12px;font-weight:600;color:var(--txt);
+  font-family:'DM Mono',monospace;background:var(--deep-pale);
+  padding:6px 10px;border-radius:6px}
+.mob-drawer-divider{height:1px;background:var(--bdr)}
+/* Project options in drawer */
+.mob-proj-opt{display:flex;align-items:center;gap:10px;padding:10px 12px;
+  border-radius:8px;cursor:pointer;border:1.5px solid var(--bdr);
+  transition:all .15s;background:var(--white)}
+.mob-proj-opt:hover,.mob-proj-opt.active{background:var(--deep-pale);
+  border-color:var(--deep)}
+.mob-proj-opt-code{font-size:11px;font-weight:800;color:var(--deep);
+  width:36px;flex-shrink:0}
+.mob-proj-opt-name{font-size:11px;font-weight:600;color:var(--txt2);flex:1}
+.mob-proj-opt-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+
+/* ── PASSWORD GATE ───────────────────────────────────────────────────────── */
+#pwGate{position:fixed;inset:0;background:#f0f3fa;z-index:9999;
+  display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif}
+#pwGate.unlocked{display:none}
+.pw-box{background:#fff;border:1px solid #dde3f0;border-radius:14px;
+  padding:36px 32px;box-shadow:0 8px 32px rgba(39,74,155,.12);
+  text-align:center;width:100%;max-width:360px}
+.pw-logo{font-family:'DM Serif Display',serif;font-size:22px;
+  color:#274a9b;margin-bottom:4px}
+.pw-sub{font-size:11px;color:#8a9bbf;text-transform:uppercase;
+  letter-spacing:.1em;margin-bottom:28px}
+.pw-input{width:100%;box-sizing:border-box;padding:10px 14px;
+  border:1.5px solid #dde3f0;border-radius:8px;font-size:14px;
+  font-family:'Outfit',sans-serif;color:#1a2540;outline:none;
+  text-align:center;letter-spacing:.08em;margin-bottom:12px;
+  transition:border-color .15s}
+.pw-input:focus{border-color:#274a9b}
+.pw-btn{width:100%;padding:10px;background:#274a9b;color:#fff;
+  border:none;border-radius:8px;font-size:13px;font-weight:700;
+  cursor:pointer;font-family:'Outfit',sans-serif;transition:background .15s}
+.pw-btn:hover{background:#1e3a80}
+.pw-err{font-size:11px;color:#d93025;margin-top:8px;min-height:16px}
+
+</style>
+</head>
+<body>
+
+<!-- PASSWORD GATE -->
+<div id="pwGate">
+  <div class="pw-box">
+    <div class="pw-logo">ApexView</div>
+    <div class="pw-sub">Risk Register &nbsp;·&nbsp; JSSL</div>
+    <input class="pw-input" id="pwInput" type="password"
+      placeholder="Enter password"
+      onkeydown="if(event.key==='Enter')checkPw()"
+      autocomplete="current-password">
+    <button class="pw-btn" onclick="checkPw()">Unlock</button>
+    <div class="pw-err" id="pwErr"></div>
+  </div>
+</div>
+
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="top-left">
+    <img class="jssl-logo" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAAQABAAD/wAARCAMsAywDACIAAREBAhEB/9sAQwAIBgYHBgUIBwcHCQkICgwUDQwLCwwZEhMPFB0aHx4dGhwcICQuJyAiLCMcHCg3KSwwMTQ0NB8nOT04MjwuMzQy/9sAQwEJCQkMCwwYDQ0YMiEcITIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIy/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMAAAERAhEAPwD3+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACikJoBoAWiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAopM0tABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUm6loAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAoooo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FFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABQelFB6UAeO3Q/4uIw/6f1/nXsA6CvIbpCPiI3H/AC/rXrw6Cuah8Uj1sx/g0f8ACOooorpPJCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAEopCcDpmvMvEuseN7q5a00/SbuyiyVLRBXZ/Q7+g/DpV0qbqSsn94pSsjo/FvjnTfCtuVkJnvWXMdtGcn2Lf3RXjNpZ+I/iPrbzsXlIOGmf5YoFJ6D/AAGSa67Q/hTeahe/bfELmOMtuMQk3SSH3PavWNP06z0uzS0sbeOCBBhUjGAP8a71OlhV7nvS7mVpTeuxh+FPBOl+FoA0CedeMMSXLj5j7D0HtXT0UV59SpKpLmk7s1UUlZC0UUVIwooooAKKKKACiiigAooooAKKKKAOZ1LRby71GaaMxiNsbcnnoKsaNpNzYXEjytGUZcfL1zW7RWfs435jo+sz5PZ9BaKKK0OcKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA5K80i9mv5pFhGxnJU7hyK1dDsp7O2dJ1CktkAEHtWvS1nGmou6OiWJnKn7N7BRRRWhzhRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAHm02kXsnj55xaSmAXKv5m35QMDnNejjoKOM9KWs401FtrqdFfEyrRhF/ZVhaKKK0OcKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKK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KACiiigAooqpqFxPa2by21o93KPuxIwUn8TQBZJABJIAHUmuS1vx9p2m7obJWv7ofwxfcU+7f4ZrndVtPHmuyMsunrFbHOITOqr+IDc/jmqEXw78TTJtd7C2B/2ySPyFb06cN5sNTG1jxNrWssWvJhHAOkSfKi/h3/GuSvdagtlbbKGcg4C8816anwae5IbUtdlYd1hT+pP9K0rf4K+FIiDOt5c47PNtB/75ArsjiaNNWihcvdnzrdaqZnJMhbn0qew07Xdcfy9M0i7uh03RREr+fQfjX1Np/gPwrpZD2mg2SuOjvHvb82ya6BI0jUKiqqjoFGBWM8a3sh2R85aH8FfFmpujak9vpVv/ABB28yTHsqnH5mvV/DPwq8NeGnjuFtjfXyci4uzvKn1Veg/LPvXdYpK5p1pz3YC0UUVmAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAVHJGksbRyIrIwwysMgj0NSUUAcvceGjbl2sHHk4ytq3AU+insOvFebJZT2GrDTJYpYZWl2ncvXLYUg+gH517hUE1tHNgsillOVYjJUjoa6qGKdNu6uZyppnI6g0NjbTSzyKkMSl2bHPToPU15DqWqz3QFrFviturAnLSMerMa67V/A3jK5vnQyRX1qp3JI1xsLfUHoahb4YeIZGXEdmijghp+34Cu/C+xp+9OSbZjNSeyPPXTDHPSneXuVdo64r0I/CnXm5D6evP8UrH/2WkX4UeIZZAZruyXn7wdjgflXa8XR/mRn7OXY83liYHk12vgv4bXfiIpfan5lrpucqMYeb6Z6D3/KvQNA+Fuk6Y6XGoO1/cKcgOMRg/wC73/Gu8CgAAAADoBXFicyVuWl95tCj1kVNO0610uyitLKBILeMYVEHA/x+tXaKK8eUnJ3Z0BRRRSAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACkxS0UAJijFLRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQB//9k=" alt="JSSL">
+    <div class="top-divider"></div>
+    <div class="apex-block">
+      <div class="apex">ApexView</div>
+      <div class="apex-sub">Risk Register</div>
+    </div>
+  </div>
+  <div class="top-right">
+    <div class="data-chip" id="dataAsOf">Data as of 26 May 2026</div>
+    <div class="date-chip" id="istDateChip"></div>
+    <div class="proj-wrap">
+      <div class="proj-sel" id="projSel" onclick="toggleProjDD()">
+        <span class="proj-code" id="projCode">C218</span>
+        <span class="proj-name" id="projName">DLF Downtown Ph.2, Mall of India</span>
+        <span class="proj-status-dot" id="projDot" style="background:var(--red)"></span>
+        <span class="proj-arrow" id="projArrow">&#9660;</span>
+      </div>
+      <div class="proj-dd" id="projDD">
+        <div class="proj-opt active" onclick="switchProj('C218','DLF Downtown Ph.2, Mall of India','red',this)">
+          <span class="proj-opt-code">C218</span>
+          <span class="proj-opt-name">DLF Downtown Ph.2, Mall of India</span>
+          <span class="proj-opt-dot" style="background:var(--red)"></span>
+        </div>
+        <div class="proj-opt" onclick="switchProj('C244','Ashoka University','amber',this)">
+          <span class="proj-opt-code">C244</span>
+          <span class="proj-opt-name">Ashoka University</span>
+          <span class="proj-opt-dot" style="background:var(--amber)"></span>
+        </div>
+        <div class="proj-opt" onclick="switchProj('C229','DLF Office','amber',this)">
+          <span class="proj-opt-code">C229</span>
+          <span class="proj-opt-name">DLF Office, Delhi</span>
+          <span class="proj-opt-dot" style="background:var(--amber)"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button class="mob-menu-btn" id="hambBtn" onclick="openMobDrawer()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</div>
+
+<!-- SNAPSHOT BOX -->
+<div class="snapshot">
+  <div class="snap-col">
+    <div class="snap-lbl">Client</div>
+    <div class="snap-val">DLF Limited</div>
+    <div class="snap-sub">Main Contractor: B.L. Kashyap</div>
+  </div>
+  <div class="snap-col">
+    <div class="snap-lbl">Project Manager</div>
+    <div class="snap-val">Ajay Kumar</div>
+    <div class="snap-sub">C218 · JSSL Design Office</div>
+  </div>
+  <div class="snap-col">
+    <div class="snap-lbl">Total Scope</div>
+    <div class="snap-val">26,300 MT</div>
+    <div class="snap-sub">HPT: 12 hrs/MT</div>
+  </div>
+  <div class="snap-col">
+    <div class="snap-lbl">Scope Pipeline - 26,300 MT</div>
+    <div class="pipe">
+      <div class="pipe-seg" style="width:32.2%;background:var(--grn)">8,465 MT produced</div>
+      <div class="pipe-seg pale" style="flex:1;background:var(--deep-pale2);color:var(--txt3)">17,835 MT pending</div>
+    </div>
+    <div class="pipe-legend">
+      <div class="pipe-leg"><div class="pipe-leg-dot" style="background:var(--grn)"></div>Produced</div>
+      <div class="pipe-leg"><div class="pipe-leg-dot" style="background:var(--deep-pale2)"></div>Pending</div>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- SITUATION BANNER -->
+  <div class="situation">
+    <div class="sit-headline">
+      DLF's drawing delays have blocked June production<br>
+      and accumulated <span class="red">8,982 hours</span> of wasted rework.
+    </div>
+    <div class="sit-body" id="briefText">
+      Drawings for June production phases were either not released or released too late - JSSL could not raise MTOs and POs within the 90-day 'drawing received-to-steel delivered' window, leaving <a class="bl red" href="javascript:void(0)" onclick="smoothScrollTo('sec-blocked')"><strong>360.6 MT unordered</strong></a> with no recovery path this month. Our <a class="bl amb" href="javascript:void(0)" onclick="smoothScrollTo('sec-rm')"><strong>June plan is only 61% covered</strong></a> in raw material - the 39% gap is directly traceable to drawings not being available within the required 90-day 'drawing received-to-steel delivered' window. Since January 2025, DLF has issued <a class="bl" href="javascript:void(0)" onclick="smoothScrollTo('sec-cards')"><strong>24 change events consuming 8,982 Design Office hours</strong></a> and disrupting <strong>1,702.8 MT</strong> of steel in production. Across the project, <a class="bl amb" href="javascript:void(0)" onclick="smoothScrollTo('sec-holds')"><strong>1,202 members were put on hold</strong></a> due to DLF drawing changes - of these, 635 had already been in active fabrication when the revision was issued, meaning labour was spent and bays were occupied before the change even arrived. A further <strong>123.1 MT of fully fabricated steel was deleted</strong> by DLF after JSSL had already built it.
+    </div>
+    <div class="sit-actions">
+      <button class="sit-btn primary" onclick="copyBrief()">&#128203; Copy this briefing</button>
+      <button class="sit-btn ghost" onclick="smoothScrollTo('sec-actions')">&#9654; Actions to Take Ahead</button>
+      <button class="sit-btn ghost" id="noticeFire" onclick="smoothScrollTo('sec-notice')">&#128394; Issue Formal Notice to DLF</button>
+    </div>
+  </div>
+
+  <!-- THE 3 NUMBERS THAT MATTER -->
+  <div class="big3" id="sec-cards">
+    <div class="big-card red">
+      <div class="big-num">8,982 hrs</div>
+      <div class="big-label">Design hours lost to rework</div>
+      <div class="big-sub">Every time DLF changed a drawing, our team had to stop and redo their work. This is the total hours consumed - across 24 change events, all caused by DLF.</div>
+    </div>
+    <div class="big-card amber">
+      <div class="big-num">1,702.8 MT</div>
+      <div class="big-label">Steel disrupted by design changes</div>
+      <div class="big-sub">Tonnage of steel that had to be stopped, revised, or reprocessed because DLF changed the structural design after fabrication had started.</div>
+    </div>
+    <div class="big-card blue">
+      <div class="big-num">123.1 MT</div>
+      <div class="big-label">Steel built - then deleted by DLF</div>
+      <div class="big-sub">286 steel members that JSSL fully fabricated. DLF then removed them from the design entirely. Every kilogram of this was manufactured for nothing.</div>
+    </div>
+  </div>
+
+  <!-- WHAT IS BLOCKED AND WHY -->
+  <div id="sec-blocked" class="sec-hdr"><div class="sec-hdr-title">What is blocked right now</div></div>
+  <div class="blocked-list">
+    <div class="blocked-item crit">
+      <div class="blocked-icon icon-red">🚫</div>
+      <div class="blocked-body">
+        <div class="blocked-title">June - 360.6 MT of steel was never ordered - drawings not available within the 90-day 'drawing received-to-steel delivered' window</div>
+        <div class="blocked-desc">To order steel for June, JSSL needed drawings available by 1 March 2026 (90-day 'drawing received-to-steel delivered' window). For 360.6 MT of the June plan, drawings were either not received or received too late for JSSL to raise an MTO and subsequently a PO within the required window. Without an MTO there is no PO, without a PO there is no steel. 360.6 MT - 36% of the June plan - has no RM ordered against it. Source: Indent 887, PO tracker vs June plan.</div>
+        <div class="blocked-actions">
+          <button class="ba-btn external" onclick="openActionModal('B1')">&#9654; See Actions</button>
+        </div>
+      </div>
+      <div class="blocked-right">
+        <div class="blocked-mt red">360.6 MT</div>
+        <div class="blocked-mt-lbl">not ordered - June</div>
+      </div>
+    </div>
+
+  
+    <div class="blocked-item high">
+      <div class="blocked-icon icon-amber">&#128197;</div>
+      <div class="blocked-body">
+        <div class="blocked-title">July - 193.7 MT still unordered, but 87% of plan is in good shape</div>
+        <div class="blocked-desc">July is in a much better position - 1,292.3 MT already received and 13.9 MT in transit, covering 87% of the 1,500 MT plan. All July steel was ordered well in advance (July-August 2025). The remaining 193.7 MT gap is unordered because drawings for those phases were either not received or received too late to trigger procurement within the required window. Source: Indents 947, 920-931, 957.</div>
+        <div class="blocked-actions">
+          <button class="ba-btn internal" onclick="openActionModal('B3')">&#9654; See Actions</button>
+        </div>
+      </div>
+      <div class="blocked-right">
+        <div class="blocked-mt amber">193.7 MT</div>
+        <div class="blocked-mt-lbl">not ordered - July</div>
+      </div>
+    </div>
+</div>
+
+  <!-- HOLD STATUS BAR -->
+  <div id="sec-holds" class="sec-hdr"><div class="sec-hdr-title">1,202 members on hold - where were they when DLF changed the drawing?</div></div>
+  <div class="hold-bar-card">
+    <div class="hbc-bar-wrap">
+      <div class="hbc-bar">
+        <div class="hbc-seg" style="flex:567;background:#c8d8f0"
+             data-label="Pre-Production Rework Hold"
+             data-count="567" data-pct="47.2"
+             data-dt8="226" data-moig="341"
+             data-desc="Hold placed before production started - drawing not yet released to shop floor (NA / Hold / blank / Not Released). No labour wasted. Members can be released cleanly once DLF sends the revised drawing.">
+        </div>
+        <div class="hbc-seg" style="flex:635;background:#d93025"
+             data-label="During / Post-Production Rework Hold"
+             data-count="635" data-pct="52.8"
+             data-dt8="173" data-moig="462"
+             data-desc="Hold placed after production had already started (Under Process through Dispatch). Labour already spent at time of hold. DLF revision came too late - JSSL had already invested shop floor time, crane hours and materials on these members.">
+        </div>
+      </div>
+      <div class="hbc-labels">
+        <div class="hbc-lbl-seg" style="flex:567">
+          <span class="hbc-count" style="color:var(--deep)">567</span>
+          <span class="hbc-name">Pre-Production Hold</span>
+          <span class="hbc-name" style="color:var(--txt3);font-size:8px">DT8: 226 &middot; MOIG: 341</span>
+        </div>
+        <div class="hbc-lbl-seg" style="flex:635">
+          <span class="hbc-count" style="color:var(--red)">635</span>
+          <span class="hbc-name">During / Post-Production Hold</span>
+          <span class="hbc-name" style="color:var(--txt3);font-size:8px">DT8: 173 &middot; MOIG: 462</span>
+        </div>
+      </div>
+    </div>
+    <div class="hbc-insight">
+      <strong>53% of all holds hit after production had started.</strong> Of the 635 post-production holds: 418 reached Fab Completed or Welded stage, 112 were Dispatched to site, 33 were Treated (painted), 10 were Assembled. Real cost already incurred at each stage. Source: DT8 + MOIG Hold Lists, C218 Assembly Hold Register (Nov 2025 update).
+    </div>
+    <button class="hbc-expand-btn" id="hbcExpandBtn" onclick="toggleOutcome()">
+      &#43; See outcome breakdown
+    </button>
+    <div class="hbc-outcome" id="hbcOutcome">
+      <div class="hbc-outcome-grid">
+        <div class="hbc-outcome-card mod">
+          <div class="hbc-oc-num mod">739</div>
+          <div class="hbc-oc-lbl">Modified</div>
+          <div class="hbc-oc-sub">Rework required after DLF issued revised design</div>
+          <div class="hbc-oc-zone">DT8: 273 &middot; MOIG: 466</div>
+        </div>
+        <div class="hbc-outcome-card del">
+          <div class="hbc-oc-num del">268</div>
+          <div class="hbc-oc-lbl">Deleted</div>
+          <div class="hbc-oc-sub">Member scrapped - DLF removed it from design entirely</div>
+          <div class="hbc-oc-zone">DT8: 65 &middot; MOIG: 203</div>
+        </div>
+        <div class="hbc-outcome-card nc">
+          <div class="hbc-oc-num nc">195</div>
+          <div class="hbc-oc-lbl">No Change</div>
+          <div class="hbc-oc-sub">Hold placed, production stopped - revised design was identical</div>
+          <div class="hbc-oc-zone">DT8: 60 &middot; MOIG: 135</div>
+        </div>
+      </div>
+      <div class="hbc-callout">
+        <strong>195 members held for zero reason.</strong> DLF flagged these members as potentially affected, halting JSSL's fabrication or dispatch. When the revised design was submitted, no change was required. Production time was lost with no design justification whatsoever. Source: Col 4 outcome values, C218 Assembly Hold Register.
+      </div>
+    </div>
+    <div class="hbc-tooltip" id="hbcTooltip"></div>
+  </div>
+
+  <!-- HOW MUCH OF PRODUCTION IS COVERED -->
+  <div id="sec-rm" class="sec-hdr"><div class="sec-hdr-title">How much of our planned production is actually ready to run</div></div>
+  <div class="rm-card">
+    <div class="rm-hdr">
+      <div>
+        <div class="rm-hdr-title">Raw material coverage vs plan - June and July 2026</div>
+        <div style="font-size:11px;color:var(--txt3);margin-top:2px">Source: PO Tracker · Indent 887 (June) · Indents 947, 920–931, 957 (July) · Matched to production plan phase requirements</div>
+      </div>
+    </div>
+    <div class="rm-month-row">
+      <div>
+        <div class="rm-month-lbl">June</div>
+        <div class="rm-month-sub">Plan: 1,000 MT<br>Indent: 887</div>
+      </div>
+      <div class="rm-bar-wrap">
+        <div class="rm-bar-bg">
+          <div class="rm-seg grn" style="flex:589"></div>
+          <div class="rm-seg amb" style="flex:21"></div>
+          <div style="flex:361;background:var(--deep-pale2)"></div>
+        </div>
+        <div class="rm-bar-note">
+          <strong style="color:var(--grn)">589.1 MT received</strong> ·
+          <strong style="color:var(--amber)">21.2 MT in transit</strong> ·
+          <strong style="color:var(--txt3)">360.6 MT not ordered - drawings not available within procurement window</strong>
+        </div>
+      </div>
+      <div class="rm-month-val">
+        <div class="rm-val-num" style="color:var(--amber)">61%</div>
+        <div class="rm-val-lbl">of plan covered</div>
+      </div>
+    </div>
+    <div class="rm-month-row">
+      <div>
+        <div class="rm-month-lbl">July</div>
+        <div class="rm-month-sub">Plan: 1,500 MT<br>Indents: 947, 920–931, 957</div>
+      </div>
+      <div class="rm-bar-wrap">
+        <div class="rm-bar-bg">
+          <div class="rm-seg grn" style="flex:1292"></div>
+          <div class="rm-seg amb" style="flex:14"></div>
+          <div style="flex:194;background:var(--deep-pale2)"></div>
+        </div>
+        <div class="rm-bar-note">
+          <strong style="color:var(--grn)">1,292.3 MT received</strong> ·
+          <strong style="color:var(--amber)">13.9 MT in transit</strong> ·
+          <strong style="color:var(--txt3)">193.7 MT not ordered - drawings pending from DLF</strong>
+        </div>
+      </div>
+      <div class="rm-month-val">
+        <div class="rm-val-num" style="color:var(--grn)">87%</div>
+        <div class="rm-val-lbl">of plan covered</div>
+      </div>
+    </div>
+    <div class="rm-legend">
+      <div class="rm-leg"><div class="rm-leg-dot" style="background:var(--grn)"></div>Received at plant</div>
+      <div class="rm-leg"><div class="rm-leg-dot" style="background:var(--amber)"></div>In transit - expected before month end</div>
+      <div class="rm-leg"><div class="rm-leg-dot" style="background:var(--deep-pale2)"></div>Not ordered - drawings unavailable within procurement window</div>
+    </div>
+  </div>
+
+  <!-- WHAT DLF MUST DO -->
+  <div id="sec-actions" class="sec-hdr"><div class="sec-hdr-title">Top 3 actions to take right now</div></div>
+  <div class="action-list">
+
+    <div class="action-item">
+      <div class="action-num">1</div>
+      <div class="action-body">
+        <div class="action-title">Resequence the C218 shop floor - fabricate phases where RM is already at plant</div>
+        <div class="action-desc">C218 has 6,778 MT of raw material sitting at the plant right now. June and July plans were structured around specific phases - but the 360 MT and 193 MT gaps are specific phases whose RM hasn't arrived, not the whole plant. PPC and Production Planning must immediately identify which C218 phases have RM in hand and weren't in the June/July sequence, and pull those into the vacant fabrication slots. The factory stays at capacity. Output still counts toward C218 tonnage. No idle bays, no idle labour.</div>
+        <div class="action-contact">Escalate to: <strong>Ajay Kumar</strong> (C218 PM) + <strong>PPC Head</strong></div>
+        <div class="action-btn-row">
+          <a class="action-btn mail" href="javascript:void(0)" onclick="(function(){const s='C218 - Shop Floor Resequencing Required - '+TODAY_STR;const b='Ajay,\n\nJSSL has 6,778 MT of C218 RM at plant as of '+TODAY_STR+'. June plan has a 360.6 MT gap and July has a 193.7 MT gap. Shop floor must be resequenced to fabricate C218 phases where RM is in hand.\n\nRequired by '+IN_3_DAYS+':\n1. Identify all C218 phases with RM received but not in June/July schedule\n2. Pull those phases into vacant fabrication slots\n3. Confirm revised production schedule\n\nRegards';window.location.href='mailto:ajay.singh@jssl.in?cc=ppc.head@jssl.in&subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(b)})()">&#9993; Mail Ajay + PPC</a>
+          <a class="action-btn internal" href="javascript:void(0)" onclick="(function(){const s='C218 - Urgent: RM Phase Mapping Required - '+TODAY_STR;const b='PPC Head,\n\nPlease map all C218 phases against current RM stock (6,778 MT at plant as of '+TODAY_STR+'). Share list by '+IN_3_DAYS+'.';window.location.href='mailto:ppc.head@jssl.in?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(b)})()">&#9881; Task PPC - Phase Mapping</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-item">
+      <div class="action-num">2</div>
+      <div class="action-body">
+        <div class="action-title">Pre-schedule the 554.3 MT delayed RM into August - lock the slots now</div>
+        <div class="action-desc">The 360 MT June gap and 193 MT July gap steel will arrive in August-September when the delayed drawings are eventually released and MTOs raised. Rather than letting that steel land without a production slot, Production Planning must lock August fabrication slots for these phases now. This prevents a pile-up in August where delayed C218 steel competes with regular August production. Schedule it, resource it, and commit the bays in advance so when the RM lands, fabrication starts same week.</div>
+        <div class="action-contact">Escalate to: <strong>Ajay Kumar</strong> (C218 PM) + <strong>Production Planning Head</strong></div>
+        <div class="action-btn-row">
+          <a class="action-btn mail" href="javascript:void(0)" onclick="(function(){const s='C218 - Pre-Schedule August Slots for Delayed RM - '+TODAY_STR;const b='Ajay,\n\n554.3 MT of C218 RM (360.6 MT June gap + 193.7 MT July gap) will arrive August-September. Please reserve August fabrication slots now. Confirm by '+IN_5_DAYS+'.\n\nRegards';window.location.href='mailto:ajay.singh@jssl.in?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(b)})()">&#9993; Mail Ajay - Lock August Slots</a>
+          <a class="action-btn internal" href="javascript:void(0)" onclick="(function(){const s='C218 - August Capacity Pre-Allocation - '+TODAY_STR;const b='Production Planning,\n\n554.3 MT of C218 RM will arrive August-September. Pre-allocate fabrication capacity in August. Confirm by '+IN_5_DAYS+'.';window.location.href='mailto:production.planning@jssl.in?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(b)})()">&#9881; Task Production Planning</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-item">
+      <div class="action-num">3</div>
+      <div class="action-body">
+        <div class="action-title">Start the monthly DLF delay update - first one goes today</div>
+        <div class="action-desc">Send a factual, data-driven monthly update to the DLF Project Manager and client today. No accusation, no legal language - just numbers, dates, and a simple request to do better next month. This month: drawings overdue by 44 days, 360 MT June production blocked, 635 members on hold awaiting return approvals, 8,982 DO hours consumed in rework. The goal is to build a timestamped email thread that accumulates over the project life. When JSSL raises the variation claim based on ECN hours at project close, this thread becomes the evidence that DLF was informed every month and chose to continue the same behaviour.</div>
+        <div class="action-contact">Send via: <strong>Ajay Kumar</strong> (C218 PM) to DLF Project Coordinator · CC: <strong>Deepak</strong> (JSSL Reporting)</div>
+        <div class="action-btn-row">
+          <a class="action-btn escalate" href="javascript:void(0)" onclick="(function(){const s='C218 - Monthly Project Update - '+TODAY_STR;const b='Dear Sir/Madam,\n\nThis is JSSL monthly project update for C218 - DLF Downtown Phase 2.\n\nSTATUS AS OF '+TODAY_STR+':\n1. DRAWINGS - 360.6 MT of June plan affected due to drawings not available within 90-day 'drawing received-to-steel delivered' window\n2. ASSEMBLY HOLDS - 1,202 members were put on hold across DT8 and MOIG zones. 635 had already been in active fabrication when revision was issued.\n3. DESIGN OFFICE REWORK - 8,982 man-hours consumed in rework due to 24 ECN/DCN change events since Jan 2025\n\nREQUESTS:\n- Release of outstanding drawings for Indent 887 phases immediately\n- Return approvals on all post-production hold members by '+IN_7_DAYS+'\n\nRegards\nAjay Kumar Singh\nProject Manager - C218\nJSSL';window.location.href='mailto:dlf.projectcoordinator@dlf.in?cc=ajay.singh@jssl.in,deepak@jssl.in&subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(b)})()">&#128394; Send Monthly Update to DLF</a>
+          <a class="action-btn mail" href="javascript:void(0)" onclick="(function(){const s='C218 - Monthly Update Sent to DLF - '+TODAY_STR;const b='Deepak,\n\nMonthly delay update for C218 sent to DLF today ('+TODAY_STR+').\n\nKey items flagged:\n- 360.6 MT June production gap\n- 1,202 hold events, 635 post-production\n- 8,982 DO rework hours (24 ECN events)\n\nThis is part of the evidence trail for the variation claim at project close.\n\nRegards';window.location.href='mailto:deepak@jssl.in?cc=ajay.singh@jssl.in&subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(b)})()">&#9993; Inform Deepak (Reporting)</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FORMAL NOTICE -->
+  <div id="sec-notice" class="sec-hdr"><div class="sec-hdr-title">Formal notice to be issued to DLF</div></div>
+  <div class="notice-card">
+    <div class="notice-label">Draft Notice · DN/C218/2026/001</div>
+    <div class="notice-body" id="noticeText">
+      <strong>To:</strong> DLF Project Coordinator, B.L. Kashyap &amp; Sons Ltd<br>
+      <strong>CC:</strong> Ajay Kumar (C218 Project Manager, JSSL) &middot; Deepak (JSSL Reporting)<br>
+      <strong>Subject:</strong> Formal Record of Client-Caused Rework Burden - C218 DLF Downtown Phase 2<br>
+      <strong>Ref:</strong> DN/C218/2026/001 &nbsp;|&nbsp; Date: 15 May 2026<br><br>
+
+      Dear Sir/Madam,<br><br>
+
+      This notice formally records the cumulative impact of client-issued drawing revisions and change orders on JSSL's Design Office and production operations for the above project, from January 2025 to date.<br><br>
+
+      <strong>1. DRAWING RELEASE DELAY - CURRENT</strong><br>
+      Structural drawings for June 2026 production phases (Indent 887) were required to be available by 1 March 2026 to allow JSSL to raise MTOs and POs within the 90-day 'drawing received-to-steel delivered' window. For <strong>360.6 MT</strong> of the June plan, drawings were either not received or received after this window had closed. As a direct consequence, no RM has been ordered for these phases and JSSL's June production plan is short by <strong>360.6 MT</strong> with no recovery path within the month.<br><br>
+
+      <strong>2. DESIGN OFFICE REWORK - CUMULATIVE BURDEN</strong><br>
+      Since January 2025, DLF has issued 9 formal Engineering Change Notices (ECNs) and 15 additional informal change events against this project. The cumulative impact on JSSL's Design Office:<br><br>
+
+      <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:10px">
+        <thead>
+          <tr style="background:rgba(39,74,155,.08)">
+            <th style="padding:6px 10px;text-align:left;border:1px solid var(--bdr);color:var(--txt)">Category</th>
+            <th style="padding:6px 10px;text-align:center;border:1px solid var(--bdr);color:var(--txt)">Events</th>
+            <th style="padding:6px 10px;text-align:right;border:1px solid var(--bdr);color:var(--txt)">Man-Hours</th>
+            <th style="padding:6px 10px;text-align:right;border:1px solid var(--bdr);color:var(--txt)">Tonnage Affected</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:6px 10px;border:1px solid var(--bdr);color:var(--txt2)">Formal ECNs (ECN001 - ECN009)</td>
+            <td style="padding:6px 10px;border:1px solid var(--bdr);text-align:center;color:var(--txt2)">9</td>
+            <td style="padding:6px 10px;border:1px solid var(--bdr);text-align:right;color:var(--txt2)">4,682 hrs</td>
+            <td style="padding:6px 10px;border:1px solid var(--bdr);text-align:right;color:var(--txt2)">995.0 MT</td>
+          </tr>
+          <tr style="background:rgba(39,74,155,.03)">
+            <td style="padding:6px 10px;border:1px solid var(--bdr);color:var(--txt2)">Informal Change Events (SR series)</td>
+            <td style="padding:6px 10px;border:1px solid var(--bdr);text-align:center;color:var(--txt2)">15</td>
+            <td style="padding:6px 10px;border:1px solid var(--bdr);text-align:right;color:var(--txt2)">4,300 hrs</td>
+            <td style="padding:6px 10px;border:1px solid var(--bdr);text-align:right;color:var(--txt2)">707.8 MT</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 10px;border:1px solid var(--bdr);font-weight:700;color:var(--txt)">Total</td>
+            <td style="padding:6px 10px;border:1px solid var(--bdr);text-align:center;font-weight:700;color:var(--txt)">24</td>
+            <td style="padding:6px 10px;border:1px solid var(--bdr);text-align:right;font-weight:700;color:var(--red)">8,982 hrs</td>
+            <td style="padding:6px 10px;border:1px solid var(--bdr);text-align:right;font-weight:700;color:var(--red)">1,702.8 MT</td>
+          </tr>
+        </tbody>
+      </table>
+
+      By activity: Modelling <strong>2,401 hrs</strong> &middot; Editing <strong>2,793 hrs</strong> &middot; Checking <strong>1,711 hrs</strong> &middot; RFI/Coordination <strong>121 hrs</strong> &middot; Miscellaneous <strong>1,956 hrs</strong><br><br>
+
+      <strong>3. ASSEMBLY HOLDS</strong><br>
+      As of 15 May 2026, <strong>1,202 steel members</strong> are on assembly hold across DT8 and MOIG zones. Of these, <strong>635 members were in active production</strong> when the hold was placed - meaning labour had already been expended before DLF's revision was received. JSSL requests return approvals on all outstanding held items by 22 May 2026.<br><br>
+
+      <strong>4. DELETED STEEL</strong><br>
+      <strong>286 members (123.1 MT)</strong> were fully fabricated before DLF removed them from the structural design entirely - comprising 169 members (78.7 MT) from the Assembly Hold Register and 117 members (44.3 MT) from VF005 Annexure III, all confirmed fabrication-completed prior to deletion.<br><br>
+
+      JSSL reserves all rights in connection with the above and will raise formal variation claims for recoverable costs in accordance with the contract. This notice serves as a formal record that DLF has been made aware of these cumulative impacts.<br><br>
+
+      For JSW Severfield Structures Ltd<br>
+      Ajay Kumar | Project Manager - C218
+    </div>
+    <div class="notice-footer">
+      <div class="notice-note">&#9432; Issue this notice to protect JSSL's position</div>
+      <button class="copy-btn" id="copyNoticeBtn" onclick="copyNotice()">&#128203; Copy Notice</button>
+    </div>
+  </div>
+
+  <!-- THE EVIDENCE TIMELINE -->
+  <div id="sec-timeline" class="sec-hdr"><div class="sec-hdr-title">Timeline of events - how we got here</div></div>
+  <div class="proof-strip">
+    <div class="proof-hdr">
+      <div class="proof-hdr-title">A chronology of DLF-caused delays on C218</div>
+      <div class="proof-hdr-sub">Every date below is documented</div>
+    </div>
+    <div class="proof-body">
+      <div class="proof-timeline">
+        <div class="proof-line"></div>
+        <div class="proof-step">
+          <div class="proof-dot blue"></div>
+          <div class="proof-step-title">September 2024 - Project starts, first steel orders placed</div>
+          <div class="proof-step-body">JSSL raises the first material orders based on drawings received. Production planning begins for the basement phases.</div>
+        </div>
+        <div class="proof-step">
+          <div class="proof-dot amber"></div>
+          <div class="proof-step-title">January 2025 - DLF begins issuing drawing changes</div>
+          <div class="proof-step-body">DLF starts revising drawings that had already been issued. Our Design Office begins accumulating rework hours. In the first 3 months alone: <strong>anchor bolts revised, column locations changed, profiles altered.</strong></div>
+        </div>
+        <div class="proof-step">
+          <div class="proof-dot red"></div>
+          <div class="proof-step-title">June 2025 - Biggest single change: basement drawings revised again</div>
+          <div class="proof-step-body">DLF issues a 6th revision of the basement structural drawings, affecting <strong>764 tonnes</strong> of steel already being processed. Our team had to stop work and restart from scratch.</div>
+        </div>
+        <div class="proof-step">
+          <div class="proof-dot amber"></div>
+          <div class="proof-step-title">November 2025 - 47 production holds placed</div>
+          <div class="proof-step-body">By this point, DLF's drawing revisions have caused so much disruption that <strong>47 separate holds</strong> are placed on steel in production - all waiting for DLF to confirm final designs before work can continue.</div>
+        </div>
+        <div class="proof-step">
+          <div class="proof-dot red"></div>
+          <div class="proof-step-title">1 April 2026 - Drawing deadline passes with nothing received</div>
+          <div class="proof-step-body">DLF was due to release drawings for June production phases. <strong>Nothing arrives.</strong> This is also the last date on which steel could have been ordered in time for July production.</div>
+        </div>
+        <div class="proof-step">
+          <div class="proof-dot red"></div>
+          <div class="proof-step-title">Today - 15 May 2026 - 44 days later, still nothing</div>
+          <div class="proof-step-body">Drawings still not received. <strong>June is blocked. July is at risk.</strong> JSSL must issue a formal notice today.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-footer">C218 · DLF Downtown Ph.2, Mall of India · JSW Severfield Structures Ltd · 15 May 2026</div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+Chart.defaults.font.family = "'Outfit',sans-serif";
+Chart.defaults.color = '#7a8fb5';
+
+
+function copyBrief() {
+  const txt = document.getElementById('briefText').innerText;
+  try { navigator.clipboard.writeText(txt); } catch(e) {}
+  showToast('Briefing copied to clipboard');
+}
+
+function copyNotice() {
+  const txt = document.getElementById('noticeText').innerText;
+  const btn = document.getElementById('copyNoticeBtn');
+  try { navigator.clipboard.writeText(txt); } catch(e) {}
+  btn.classList.add('copied');
+  btn.innerHTML = '✓ Copied';
+  setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = '&#128203; Copy Notice'; }, 2500);
+  showToast('Notice copied - ready to send');
+}
+
+function fireNotice() {
+  const btn = document.getElementById('noticeFire');
+  btn.className = 'sit-btn fired';
+  btn.innerHTML = '✓ Notice issued and logged';
+  showToast('Formal notice issued and recorded');
+}
+
+function showToast(msg) {
+  const w = document.getElementById('toastWrap');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = `<span>✓</span><span>${msg}</span>`;
+  w.appendChild(t);
+  setTimeout(() => { t.style.transition = 'opacity .3s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3200);
+}
+
+
+
+// ── IST DATE UTILITIES ────────────────────────────────────────────────────
+function getIST() {
+  return new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+}
+function fmtDate(d) {
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+}
+function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate() + n); return r; }
+const _T = getIST();
+const TODAY_STR    = fmtDate(_T);
+const IN_3_DAYS    = fmtDate(addDays(_T, 3));
+const IN_5_DAYS    = fmtDate(addDays(_T, 5));
+const IN_7_DAYS    = fmtDate(addDays(_T, 7));
+const IN_10_DAYS   = fmtDate(addDays(_T, 10));
+const IN_14_DAYS   = fmtDate(addDays(_T, 14));
+const MONTH_END    = fmtDate(new Date(_T.getFullYear(), _T.getMonth()+1, 0));
+
+// ── ACTION MODAL DATA ──────────────────────────────────────────────────────
+const ACTION_PLANS = {
+  B1: {
+    eyebrow: `June RM Gap - 360.6 MT Unordered`,
+    title: `June - 360.6 MT of steel was never ordered - drawings not available within the 90-day 'drawing received-to-steel delivered' window`,
+    internal: [
+      {
+        who: `Design Office Head`,
+        what: `DLF did release drawings for some phases under Indent 887 on time - and JSSL ordered that steel (639.4 MT received or in transit). The 360.6 MT gap is specifically the phases where drawings were either not released or released too late for JSSL to raise an MTO within the 90-day 'drawing received-to-steel delivered' window. Prepare a gap list: which phases are missing, what drawing sheet numbers were expected, and the original committed date. This is JSSL's evidence - it must distinguish between phases DLF delivered on and phases they did not.`,
+        when: `By ${IN_3_DAYS}`, color: `red`
+      },
+      {
+        who: `Procurement / PPC`,
+        what: `The procurement chain is sequential and cannot be bypassed - drawings must first complete Detailing, then MTO is raised, then Indent, then PR, then Price Approval, and only then PO. Each step depends on the one before it. The only step that can be pre-positioned today: initiate price approvals with shortlisted mills for the likely HR plate profiles based on adjacent phases already ordered. Get indicative quotes and run them through the mill approval process now, so when the PR is eventually raised, price approval from the mill is not a bottleneck.`,
+        when: `By ${IN_5_DAYS}`, color: `red`
+      },
+      {
+        who: `Production Planning`,
+        what: `Replan June around 610.3 MT (589.1 MT received + 21.2 MT in transit). Remove the 360.6 MT gap phases from the June schedule - no production slots, no resource allocation. The freed-up shop floor capacity must not sit idle - immediately identify other projects whose RM is already at plant and pull their phases into the vacant June slots. As of 12 May 2026, significant RM is available at plant for C229 (1,961 MT), C233 (1,641 MT), C255 (1,661 MT), C258 (1,308 MT) and C240 (1,038 MT). Coordinate with respective project PMs to confirm which phases can be advanced and slot them into the C218 gap weeks.`,
+        when: `By ${IN_3_DAYS}`, color: `red`
+      }
+    ],
+    external: [
+      {
+        who: `Project Manager (C218)`,
+        what: `Issue a targeted Delay Notice to DLF. Be precise: JSSL acknowledges drawings released on time for phases that are covered (639.4 MT ordered and received). However, for the remaining Indent 887 phases, drawings were either not received or received after the 1 March 2026 window required for JSSL to raise MTOs and POs in time for June production. These specific missing phases have resulted in 360.6 MT of June plan being unorderable. Request immediate release of the outstanding drawings at the earliest.`,
+        when: `Today - ${TODAY_STR}`, color: `red`
+      },
+      {
+        who: `Project Manager (C218)`,
+        what: `Follow up directly with DLF's structural consultant to check if outstanding drawings are stuck in their internal review. Sometimes drawings are ready but held in the client's approval process. If so, escalate within DLF - the bottleneck may be an internal sign-off, not a design issue.`,
+        when: `By ${IN_3_DAYS}`, color: `warn`
+      }
+    ]
+  },
+  B2: {
+    eyebrow: `Assembly Holds - 1,202 Members Stopped`,
+    title: `1,202 steel members on hold - fabrication stopped mid-way due to DLF drawing changes`,
+    internal: [
+      {
+        who: `Shop Floor / Production`,
+        what: `Generate a current hold list with 3 columns: (1) members actively on hold awaiting DLF return approval, (2) members where DLF has sent revised drawings but FD rework is pending, (3) members fully deleted by DLF (286 members, 123.1 MT). The third category is done - no recovery. The first two need to be sequenced for fastest release once approvals come in.`,
+        when: `By ${IN_3_DAYS}`, color: `red`
+      },
+      {
+        who: `Design Office Head`,
+        what: `For every held member awaiting return approval from DLF, log: (1) the drawing issue number sent to DLF for approval, (2) date sent, (3) days elapsed without response. Any item over 14 days without response should be escalated immediately. The DO should not restart work on any held member without written return approval in hand.`,
+        when: `Weekly from ${TODAY_STR}`, color: `warn`
+      },
+      {
+        who: `Commercial Team`,
+        what: `Quantify the hold cost: idle labour hours on held members, crane standby time, yard occupation cost per MT per day for the 123.1 MT of deleted steel. This is the starting point for any future claim. The deleted steel (123.1 MT, 286 members, all fully fabricated) is the strongest single item - DLF cannot dispute that JSSL built what DLF asked for and then removed it.`,
+        when: `By ${IN_10_DAYS}`, color: `warn`
+      }
+    ],
+    external: [
+      {
+        who: `Project Manager (C218)`,
+        what: `Write to DLF with a Hold Status Report: total members on hold, which zones (DT8 and MOIG), how long each has been held, and which items are waiting for DLF's return approval. Request DLF to provide return approvals for all pending items within 7 days. Be factual, not accusatory - the data speaks for itself.`,
+        when: `By ${IN_5_DAYS}`, color: `red`
+      }
+    ]
+  },
+  B3: {
+    eyebrow: `July RM Gap - 193.7 MT Unordered`,
+    title: `July - 193.7 MT still unordered, but 87% of plan is in good shape`,
+    internal: [
+      {
+        who: `Design Office Head`,
+        what: `Track drawing release status for the phases under Indents 947, 920-931, 957. These indents cover July phases 5, 9, 13, 31-41. For each missing drawing, record the committed release date and how many days overdue it is. Update weekly. Note: July production for these 193.7 MT is already lost - the 90-day 'drawing received-to-steel delivered' window passed on 1 April 2026. The purpose of tracking now is to build the evidence record and plan for August-September recovery.`,
+        when: `Weekly from ${TODAY_STR}`, color: `warn`
+      },
+      {
+        who: `Procurement / PPC`,
+        what: `July production for the 193.7 MT gap is already lost regardless of when drawings arrive. However, to minimise further slippage into August-September, initiate price approvals with mills now for the likely profiles under Indents 947, 920-931, 957 based on adjacent phases already ordered. This is the only step that can be pre-positioned before drawings arrive. When drawings do arrive, ensure Detailing, MTO, Indent and PR are completed without delay so the pre-approved prices can be used immediately.`,
+        when: `Price approvals by ${IN_10_DAYS}`, color: `warn`
+      },
+      {
+        who: `Production Planning`,
+        what: `July plan is currently 87% covered - a manageable position. Confirm that the 1,292.3 MT received is correctly phased against the July production sequence. Identify if any of the 193.7 MT gap is on the critical path - if so, escalate immediately.`,
+        when: `By ${IN_5_DAYS}`, color: `warn`
+      }
+    ],
+    external: [
+      {
+        who: `Project Manager (C218)`,
+        what: `Write to DLF formally recording that the 193.7 MT July production gap exists because drawings for Indents 947, 920-931, 957 were not available within the 90-day 'drawing received-to-steel delivered' window. State clearly: July production for these phases is already lost. The purpose of this letter is to formally put on record that the shortfall is attributable to delayed drawing release, not to JSSL's fabrication or procurement performance. Request drawings at the earliest to limit further slippage into August and beyond.`,
+        when: `By ${IN_5_DAYS}`, color: `warn`
+      }
+    ]
+  }
+}
+
+function openActionModal(id) {
+  const plan = ACTION_PLANS[id];
+  if (!plan) return;
+  // eyebrow removed
+  document.getElementById('amTitle').textContent = plan.title;
+
+  let bodyHTML = '';
+
+  // Internal track
+  bodyHTML += '<div class="am-track">';
+  bodyHTML += '<div class="am-track-hdr internal"><span>&#9881;</span> Internal Actions</div>';
+  bodyHTML += '<div class="am-steps">';
+  plan.internal.forEach(step => {
+    const whenColor = step.color === 'red' ? '' : (step.color === 'warn' ? ' warn' : ' ok');
+    bodyHTML += `<div class="am-step">
+      <div class="am-cell who">${step.who}</div>
+      <div class="am-cell what"><strong>What to do</strong>${step.what}</div>
+      <div class="am-cell when${whenColor}">${step.when}</div>
+    </div>`;
+  });
+  bodyHTML += '</div></div>';
+
+  // External track
+  bodyHTML += '<div class="am-track">';
+  bodyHTML += '<div class="am-track-hdr external"><span>&#128394;</span> External Actions - via Project Manager</div>';
+  bodyHTML += '<div class="am-steps">';
+  plan.external.forEach(step => {
+    const whenColor = step.color === 'red' ? '' : (step.color === 'warn' ? ' warn' : ' ok');
+    bodyHTML += `<div class="am-step">
+      <div class="am-cell who">${step.who}</div>
+      <div class="am-cell what"><strong>What to convey</strong>${step.what}</div>
+      <div class="am-cell when${whenColor}">${step.when}</div>
+    </div>`;
+  });
+  bodyHTML += '</div></div>';
+
+  // On mobile, inject tab bar and hide external track by default
+  const isMob = window.innerWidth <= 430;
+  if (isMob) {
+    bodyHTML = `<div class="am-tab-bar">
+      <button class="am-tab internal active" onclick="switchAmTab('internal',this)">&#9881; Internal</button>
+      <button class="am-tab external" onclick="switchAmTab('external',this)">&#128394; External (PM)</button>
+    </div>` + bodyHTML;
+  }
+  document.getElementById('amBody').innerHTML = bodyHTML;
+  // On mobile, hide external track initially
+  if (isMob) {
+    const tracks = document.querySelectorAll('#amBody .am-track');
+    if (tracks.length >= 2) tracks[1].classList.add('mob-hidden');
+  }
+  document.getElementById('amCopyBtn').classList.remove('copied');
+  document.getElementById('amCopyBtn').innerHTML = '&#128203; Copy All Actions';
+  document.getElementById('amOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeActionModal() {
+  document.getElementById('amOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeAM(e) {
+  if (e.target === document.getElementById('amOverlay')) closeActionModal();
+}
+
+function copyAMContent() {
+  const title = document.getElementById('amTitle').textContent;
+  const steps = document.querySelectorAll('.am-step');
+  let text = title + '\n' + '='.repeat(60) + '\n\n';
+  let currentTrack = '';
+  document.querySelectorAll('.am-track').forEach(track => {
+    const hdr = track.querySelector('.am-track-hdr');
+    text += hdr.textContent.trim() + '\n' + '-'.repeat(40) + '\n';
+    track.querySelectorAll('.am-step').forEach(step => {
+      const who = step.querySelector('.who').textContent.trim();
+      const what = step.querySelector('.what strong').nextSibling.textContent.trim();
+      const when = step.querySelector('.when').textContent.trim();
+      text += `\nWHO: ${who}\nWHAT: ${what}\nBY WHEN: ${when}\n`;
+    });
+    text += '\n';
+  });
+  try { navigator.clipboard.writeText(text); } catch(e) {}
+  const btn = document.getElementById('amCopyBtn');
+  btn.classList.add('copied');
+  btn.innerHTML = '&#10003; Copied';
+  setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = '&#128203; Copy All Actions'; }, 2500);
+}
+
+
+
+
+// ── MOBILE DRAWER ─────────────────────────────────────────────────────────
+function openMobDrawer() {
+  const d = document.getElementById('mobDrawer');
+  if (!d) return;
+  d.classList.add('open');
+  // Update dates in drawer
+  const dd = document.getElementById('drawerDataDate');
+  const dt = document.getElementById('drawerToday');
+  if (dd) { const el = document.getElementById('dataAsOf');
+    dd.textContent = el ? el.textContent.replace('Data as of ','') : TODAY_STR; }
+  if (dt) {
+    const ist = getIST();
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    dt.textContent = days[ist.getDay()] + ', ' + ist.getDate() + ' ' + months[ist.getMonth()] + ' ' + ist.getFullYear();
+  }
+}
+function closeMobDrawer() {
+  const d = document.getElementById('mobDrawer');
+  if (!d) return;
+  d.classList.remove('open');
+}
+function mobSwitchProj(code, name, status, el) {
+  // Update active state in drawer
+  document.querySelectorAll('.mob-proj-opt').forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+  // Delegate to main switchProj
+  const mainEl = document.querySelector('.proj-opt[onclick*="' + code + '"]');
+  switchProj(code, name, status, mainEl || el);
+  closeMobDrawer();
+}
+
+
+// ── PASSWORD GATE ─────────────────────────────────────────────────────────
+const _PW_HASH = '69613311238673e8d3d8033d0927360a99d0ba06389f26ce34bb740153445b40';
+async function checkPw() {
+  const val = document.getElementById('pwInput').value;
+  const err = document.getElementById('pwErr');
+  if (!val) { err.textContent = 'Please enter the password.'; return; }
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(val));
+  const hex = Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  if (hex === _PW_HASH) {
+    document.getElementById('pwGate').classList.add('unlocked');
+  } else {
+    err.textContent = 'Incorrect password. Please try again.';
+    document.getElementById('pwInput').value = '';
+    document.getElementById('pwInput').focus();
+  }
+}
+// Focus input on load
+document.addEventListener('DOMContentLoaded', function() {
+  const inp = document.getElementById('pwInput');
+  if (inp) inp.focus();
+});
+
+// ── SCROLL TO TOP BUTTON ───────────────────────────────────────────────────
+window.addEventListener('scroll', function() {
+  const btn = document.getElementById('scrollTopBtn');
+  if (btn) btn.classList.toggle('visible', window.scrollY > 300);
+});
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') { closeMobDrawer(); closeActionModal(); }
+});
+// ── SMOOTH SCROLL TO SECTION ──────────────────────────────────────────────
+function smoothScrollTo(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const top = el.getBoundingClientRect().top + window.pageYOffset - 70;
+  window.scrollTo({ top: top, behavior: 'smooth' });
+}
+
+
+// ── HOLD OUTCOME TOGGLE ────────────────────────────────────────────────────
+function toggleOutcome() {
+  const panel = document.getElementById('hbcOutcome');
+  const btn   = document.getElementById('hbcExpandBtn');
+  const open  = panel.classList.toggle('open');
+  btn.innerHTML = open ? '&#8722; Hide outcome breakdown' : '&#43; See outcome breakdown';
+}
+
+
+// ── MODAL TAB SWITCHER (mobile) ────────────────────────────────────────────
+function switchAmTab(which, btn) {
+  // Update tab active states
+  document.querySelectorAll('.am-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  // Show/hide tracks
+  const tracks = document.querySelectorAll('#amBody .am-track');
+  if (tracks.length < 2) return;
+  if (which === 'internal') {
+    tracks[0].classList.remove('mob-hidden');
+    tracks[1].classList.add('mob-hidden');
+  } else {
+    tracks[0].classList.add('mob-hidden');
+    tracks[1].classList.remove('mob-hidden');
+  }
+}
+
+// ── HOLD BAR TOOLTIP ───────────────────────────────────────────────────────
+document.querySelectorAll('.hbc-seg').forEach(seg => {
+  seg.addEventListener('mouseenter', function(e) {
+    const tip = document.getElementById('hbcTooltip');
+    tip.innerHTML = `<strong>${this.dataset.label} — ${this.dataset.count} members (${this.dataset.pct}%)</strong><br>${this.dataset.desc}`;
+    tip.style.display = 'block';
+  });
+  seg.addEventListener('mousemove', function(e) {
+    const tip = document.getElementById('hbcTooltip');
+    const rect = this.closest('.hbc-bar-wrap').getBoundingClientRect();
+    tip.style.left = (e.clientX - rect.left - 20) + 'px';
+    tip.style.top = '-90px';
+  });
+  seg.addEventListener('mouseleave', function() {
+    document.getElementById('hbcTooltip').style.display = 'none';
+  });
+});
+
+// ── BLOCKED ACTION HANDLER ─────────────────────────────────────────────────
+function fireBlockedAction(btn, to, msg) {
+  btn.classList.add('fired');
+  btn.innerHTML = '&#10003; Sent';
+  btn.onclick = null;
+  var now = new Date();
+  var ts = now.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})
+           + ', ' + now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  LOG.unshift({time:ts, col:'var(--grn)', title:'Action fired - ' + to, detail: msg.substring(0,120) + '...'});
+  document.getElementById('logCount').textContent = LOG.length;
+  renderLog();
+  showToast('Action sent to ' + to, 'grn');
+}
+
+function updateISTDate() {
+  const now = new Date();
+  const ist = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const str = days[ist.getDay()] + ', ' + ist.getDate() + ' ' + months[ist.getMonth()] + ' ' + ist.getFullYear();
+  const chip = document.getElementById('istDateChip');
+  if (chip) chip.textContent = str;
+}
+updateISTDate();
+setInterval(updateISTDate, 60000);
+
+// ── PROJECT SWITCHER ────────────────────────────────────────────
+function toggleProjDD() {
+  const dd = document.getElementById('projDD');
+  const sel = document.getElementById('projSel');
+  dd.classList.toggle('show');
+  sel.classList.toggle('open');
+}
+document.addEventListener('click', function(e) {
+  const wrap = document.querySelector('.proj-wrap');
+  if (wrap && !wrap.contains(e.target)) {
+    document.getElementById('projDD').classList.remove('show');
+    document.getElementById('projSel').classList.remove('open');
+  }
+});
+function switchProj(code, name, status, el) {
+  document.getElementById('projCode').textContent = code;
+  document.getElementById('projName').textContent = name;
+  // Update mobile bar
+  const mc = document.getElementById('mobProjCode');
+  const mn = document.getElementById('mobProjName');
+  if (mc) mc.textContent = code;
+  if (mn) mn.textContent = name;
+  document.getElementById('projDot').style.background = status === 'red' ? 'var(--red)' : 'var(--amber)';
+  document.querySelectorAll('.proj-opt').forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('projDD').classList.remove('show');
+  document.getElementById('projSel').classList.remove('open');
+    if (code === 'C229') {
+    var snap = document.querySelector('.snapshot');
+    var page = document.querySelector('.page');
+    if (snap) snap.style.display = 'none';
+    if (page) page.style.display = 'none';
+    var c218p = document.getElementById('c218-page'); if (c218p) c218p.style.display = 'none';
+    var c244p = document.getElementById('c244-page'); if (c244p) c244p.style.display = 'none';
+    var c229p = document.getElementById('c229-page'); if (c229p) c229p.style.display = 'block';
+    return;
+  }
+  if (code === 'C244') {
+    const snap = document.querySelector('.snapshot');
+    const page = document.querySelector('.page');
+    if (snap) snap.style.display = 'none';
+    if (page) page.style.display = 'none';
+    let c244 = document.getElementById('c244-page');
+    if (c244) {
+      c244.style.display = 'flex';
+    } else {
+      const el = document.getElementById('c244-page');
+      if (el) el.style.display = 'flex';
+    }
+  } else {
+    const snap = document.querySelector('.snapshot');
+    const page = document.querySelector('.page');
+    if (snap) snap.style.display = '';
+    if (page) page.style.display = '';
+    const c244 = document.getElementById('c244-page');
+    if (c244) c244.style.display = 'none';
+  }
+}
+</script>
+
+<!-- ACTION MODAL -->
+<div class="am-overlay" id="amOverlay" onclick="closeAM(event)">
+  <div class="am-box">
+    <button class="am-close" onclick="closeActionModal()">&#10005;</button>
+    <div class="am-hdr">
+      <div class="am-title" id="amTitle"></div>
+    </div>
+    <div class="am-body" id="amBody"></div>
+    <div class="am-copy-strip">
+      <div class="am-copy-note">&#9432; Copy all actions to share with your team</div>
+      <button class="am-copy-btn" id="amCopyBtn" onclick="copyAMContent()">&#128203; Copy All Actions</button>
+    </div>
+  </div>
+</div>
+
+
+<button class="scroll-top" id="scrollTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">&#8679;</button>
+
+<!-- C244 PENDING PAGE -->
+<!-- C229 PROJECT PAGE -->
+<div id="c229-page" style="display:none">
+  <div class="snapshot">
+    <div class="snap-col">
+      <div class="snap-lbl">Client</div>
+      <div class="snap-val">DLF Limited</div>
+      <div class="snap-sub">DLF City Center Ltd.</div>
+    </div>
+    <div class="snap-col">
+      <div class="snap-lbl">Project Manager</div>
+      <div class="snap-val">Ajay Kumar Singh</div>
+      <div class="snap-sub">C229 - JSSL Design Office</div>
+    </div>
+    <div class="snap-col">
+      <div class="snap-lbl">Total Scope</div>
+      <div class="snap-val">11,024 MT</div>
+      <div class="snap-sub">Net of cancellations per MTO Register</div>
+    </div>
+    <div class="snap-col">
+      <div class="snap-lbl">Scope Pipeline - 11,024 MT</div>
+      <div class="pipe">
+        <div class="pipe-seg" style="width:40.6%;background:var(--grn)">4,476 MT produced</div>
+        <div class="pipe-seg pale" style="flex:1;background:var(--deep-pale2);color:var(--txt3)">6,548 MT pending</div>
+      </div>
+      <div class="pipe-legend">
+        <div class="pipe-leg"><div class="pipe-leg-dot" style="background:var(--grn)"></div>Produced</div>
+        <div class="pipe-leg"><div class="pipe-leg-dot" style="background:var(--deep-pale2)"></div>Pending</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page">
+
+    <div class="situation">
+      <div class="sit-headline">
+        DLF City Center has accumulated <span class="red">3,829 hours</span> of Design Office rework across 10 change events since January 2025.
+      </div>
+      <div class="sit-body" id="c229-briefText">
+        Since January 2025, DLF City Center Ltd. has issued <a class="bl" href="javascript:void(0)" onclick="smoothScrollTo('c229-sec-cards')"><strong>10 change events consuming 3,829 Design Office hours</strong></a> and disrupting <strong>2,338 MT</strong> of steel in production. The most impacted item was a revised connection affecting 1,968 MT of steel in a single change event. A total of <a class="bl amb" href="javascript:void(0)" onclick="smoothScrollTo('c229-sec-holds')"><strong>349 steel members were placed on hold</strong></a> due to DLF drawing revisions - all holds were resolved by October 2025. No raw material coverage data is available for this project yet as a PO Tracker has not been uploaded to the data warehouse.
+      </div>
+      <div class="sit-actions">
+        <button class="sit-btn primary" onclick="(function(){var t=document.getElementById('c229-briefText');try{navigator.clipboard.writeText(t.innerText)}catch(e){}showToast('C229 briefing copied to clipboard')})()">&#128203; Copy this briefing</button>
+        <button class="sit-btn ghost" onclick="smoothScrollTo('c229-sec-notice')">&#128394; Issue Formal Notice to DLF</button>
+      </div>
+    </div>
+
+    <div class="big3" id="c229-sec-cards">
+      <div class="big-card red">
+        <div class="big-num">3,829 hrs</div>
+        <div class="big-label">Design hours lost to rework</div>
+        <div class="big-sub">Across 10 change events since January 2025, all caused by DLF City Center drawing revisions and structural changes.</div>
+      </div>
+      <div class="big-card amber">
+        <div class="big-num">2,338 MT</div>
+        <div class="big-label">Steel disrupted by design changes</div>
+        <div class="big-sub">Tonnage of steel that had to be stopped, revised, or reprocessed due to DLF changing the structural design after fabrication had started.</div>
+      </div>
+      <div class="big-card blue">
+        <div class="big-num">349</div>
+        <div class="big-label">Hold events raised on site steel</div>
+        <div class="big-sub">All 349 members placed on hold by DLF were resolved by October 2025. All holds were client-attributed drawing revisions.</div>
+      </div>
+    </div>
+
+    <div id="c229-sec-blocked" class="sec-hdr"><div class="sec-hdr-title">What is blocked right now</div></div>
+    <div class="blocked-list">
+      <div class="blocked-item high">
+        <div class="blocked-icon icon-amber">&#128202;</div>
+        <div class="blocked-body">
+          <div class="blocked-title">PO Tracker not in data warehouse - RM coverage status unknown for current production months</div>
+          <div class="blocked-desc">The data warehouse does not contain a PO Tracker for this project. Without it, JSSL cannot compute raw material received, in transit, or unordered for current production months. The production plan shows C229 is an active project. Upload the C229 PO Tracker to data_warehouse/C229/ to unlock RM coverage bars and blocked item MT computations. Source: data_warehouse scan - no PO Tracker file found in C229 folder.</div>
+        </div>
+        <div class="blocked-right">
+          <div class="blocked-mt amber" style="font-size:14px">RM Unknown</div>
+          <div class="blocked-mt-lbl">tracker not uploaded</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="c229-sec-holds" class="sec-hdr"><div class="sec-hdr-title">349 members on hold - all resolved by October 2025</div></div>
+    <div class="hold-bar-card">
+      <div class="hbc-bar-wrap">
+        <div class="hbc-bar">
+          <div class="hbc-seg" style="flex:7;background:#c8d8f0"></div>
+          <div class="hbc-seg" style="flex:342;background:var(--grn)"></div>
+        </div>
+        <div class="hbc-labels">
+          <div class="hbc-lbl-seg" style="flex:7">
+            <span class="hbc-count" style="color:var(--deep)">7</span>
+            <span class="hbc-name">Pre-Production</span>
+          </div>
+          <div class="hbc-lbl-seg" style="flex:342">
+            <span class="hbc-count" style="color:var(--grn)">342</span>
+            <span class="hbc-name">Post-Production (all resolved)</span>
+          </div>
+        </div>
+      </div>
+      <div class="hbc-insight">
+        All 349 assembly holds have been released as of October 2025. 342 members were in active fabrication when the hold was placed. 7 members were held before production started. 5 members were cancelled (deleted by DLF). Source: C229_DLF_OFFICE_Assembly Hold List - 2025-10-03.
+      </div>
+    </div>
+
+    <div id="c229-sec-rm" class="sec-hdr"><div class="sec-hdr-title">How much of our planned production is actually ready to run</div></div>
+    <div class="rm-card">
+      <div class="rm-hdr">
+        <div>
+          <div class="rm-hdr-title">Raw material coverage - data pending</div>
+          <div style="font-size:11px;color:var(--txt3);margin-top:2px">PO Tracker not yet uploaded to data warehouse. Upload to data_warehouse/C229/ to enable RM coverage bars.</div>
+        </div>
+      </div>
+      <div style="padding:28px 22px;text-align:center;color:var(--txt3);font-size:12px">
+        <div style="font-size:32px;margin-bottom:10px">&#128202;</div>
+        <div style="font-size:13px;font-weight:600;color:var(--txt);margin-bottom:6px">PO Tracker not available</div>
+        <div>Upload the C229 PO Tracker file to the data warehouse to enable RM coverage bars, ETA analysis, and procurement risk classification.</div>
+      </div>
+    </div>
+
+    <div id="c229-sec-actions" class="sec-hdr"><div class="sec-hdr-title">Top 3 actions to take right now</div></div>
+    <div class="action-list">
+      <div class="action-item">
+        <div class="action-num">1</div>
+        <div class="action-body">
+          <div class="action-title">Upload C229 PO Tracker to data warehouse to unlock RM coverage</div>
+          <div class="action-desc">The data warehouse has no PO Tracker for this project. Without it, RM bars, ETA analysis, and procurement risk classification cannot be computed. Upload the latest PO Tracker file to data_warehouse/C229/ and rerun the refresh. This will immediately unlock June and July RM coverage bars and blocked item MT figures.</div>
+          <div class="action-contact">Owner: <strong>Ajay Kumar Singh</strong> (C229 PM) - request from PPC team</div>
+        </div>
+      </div>
+      <div class="action-item">
+        <div class="action-num">2</div>
+        <div class="action-body">
+          <div class="action-title">Issue a formal record of 3,829 DO hours to DLF City Center for variation claim basis</div>
+          <div class="action-desc">10 change events have consumed 3,829 hours of Design Office time since January 2025, disrupting 2,338 MT of steel. This is the rework evidence basis for a future variation claim. Issue a formal notice now recording the cumulative impact - before the project closes - while the evidence is fresh and DLF can still confirm the dates and details.</div>
+          <div class="action-contact">Send via: <strong>Ajay Kumar Singh</strong> (C229 PM) to DLF City Center Ltd.</div>
+          <div class="action-btn-row">
+            <a class="action-btn escalate" href="javascript:void(0)" onclick="(function(){var s='C229 - Formal Record of Design Office Rework Burden - DLF City Center';var b='Dear Sir/Madam,\n\nThis notice formally records the cumulative rework burden on JSSL Design Office for C229 - DLF City Center:\n\n- 10 change events since January 2025\n- 3,829 Design Office hours consumed\n- 2,338 MT of steel disrupted in production\n- 349 hold events raised (all resolved Oct 2025)\n\nJSSL reserves all rights to recover these costs through formal variation at project close.\n\nRegards\nAjay Kumar Singh\nProject Manager - C229\nJSSL';window.location.href='mailto:ajay.singh@jssl.in?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(b)})()">&#128394; Draft Notice to DLF</a>
+          </div>
+        </div>
+      </div>
+      <div class="action-item">
+        <div class="action-num">3</div>
+        <div class="action-body">
+          <div class="action-title">Confirm any outstanding ECN events not yet in the manhour register</div>
+          <div class="action-desc">The manhour register was last updated in October 2025. Any change events raised after October 2025 are not reflected. Confirm with the Design Office whether any new ECNs have been issued since then, and update the manhour register before the project closes. Incomplete records weaken the variation claim.</div>
+          <div class="action-contact">Owner: <strong>Ajay Kumar Singh</strong> (C229 PM) + DO team</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="c229-sec-notice" class="sec-hdr"><div class="sec-hdr-title">Formal notice to be issued to DLF City Center</div></div>
+    <div class="notice-card">
+      <div class="notice-label">Draft Notice - DN/C229/2026/001</div>
+      <div class="notice-body" id="c229-noticeText">
+        <strong>To:</strong> DLF City Center Ltd. Project Coordinator<br>
+        <strong>CC:</strong> Ajay Kumar Singh (C229 Project Manager, JSSL) - Deepak Mishra (JSSL Reporting)<br>
+        <strong>Subject:</strong> Formal Record of Client-Caused Rework Burden - C229 DLF Office<br>
+        <strong>Ref:</strong> DN/C229/2026/001 - Date: 26 May 2026<br><br>
+
+        Dear Sir/Madam,<br><br>
+
+        This notice formally records the cumulative impact of client-issued drawing revisions and change orders on JSSL's Design Office and production operations for the above project, from January 2025 to date.<br><br>
+
+        <strong>1. DESIGN OFFICE REWORK - CUMULATIVE BURDEN</strong><br>
+        Since January 2025, DLF City Center Ltd. has issued 10 change events against this project. The cumulative impact on JSSL's Design Office:<br><br>
+
+        <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:10px">
+          <thead>
+            <tr style="background:rgba(39,74,155,.08)">
+              <th style="padding:6px 10px;text-align:left;border:1px solid var(--bdr);color:var(--txt)">Event</th>
+              <th style="padding:6px 10px;text-align:left;border:1px solid var(--bdr);color:var(--txt)">Description</th>
+              <th style="padding:6px 10px;text-align:right;border:1px solid var(--bdr);color:var(--txt)">Man-Hours</th>
+              <th style="padding:6px 10px;text-align:right;border:1px solid var(--bdr);color:var(--txt)">Tonnage Affected</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="padding:5px 10px;border:1px solid var(--bdr);color:var(--txt2)">DCN-1 (Jan 2025)</td><td style="padding:5px 10px;border:1px solid var(--bdr);color:var(--txt2)">Revised GFC - Column location, MTO, orientation</td><td style="padding:5px 10px;border:1px solid var(--bdr);text-align:right;color:var(--txt2)">387</td><td style="padding:5px 10px;border:1px solid var(--bdr);text-align:right;color:var(--txt2)">-</td></tr>
+            <tr style="background:rgba(39,74,155,.02)"><td style="padding:5px 10px;border:1px solid var(--bdr);color:var(--txt2)">DCN-2 (Mar 2025)</td><td style="padding:5px 10px;border:1px solid var(--bdr);color:var(--txt2)">Revised GFC - Column location, framing, wall location</td><td style="padding:5px 10px;border:1px solid var(--bdr);text-align:right;color:var(--txt2)">927</td><td style="padding:5px 10px;border:1px solid var(--bdr);text-align:right;color:var(--txt2)">-</td></tr>
+            <tr><td style="padding:5px 10px;border:1px solid var(--bdr);color:var(--txt2)">DCN-3 (Mar 2025)</td><td style="padding:5px 10px;border:1px solid var(--bdr);color:var(--txt2)">Revised Connection</td><td style="padding:5px 10px;border:1px solid var(--bdr);text-align:right;color:var(--txt2)">684</td><td style="padding:5px 10px;border:1px solid var(--bdr);text-align:right;color:var(--txt2)">1,968 MT</td></tr>
+            <tr style="background:rgba(39,74,155,.02)"><td style="padding:5px 10px;border:1px solid var(--bdr);color:var(--txt2)">DCN-4 to 10</td><td style="padding:5px 10px;border:1px solid var(--bdr);color:var(--txt2)">Multiple revisions (studs, columns, beams, ramp, escalator, staircase)</td><td style="padding:5px 10px;border:1px solid var(--bdr);text-align:right;color:var(--txt2)">1,831</td><td style="padding:5px 10px;border:1px solid var(--bdr);text-align:right;color:var(--txt2)">370 MT</td></tr>
+            <tr><td style="padding:5px 10px;border:1px solid var(--bdr);font-weight:700;color:var(--txt)">Total</td><td style="padding:5px 10px;border:1px solid var(--bdr);font-weight:700;color:var(--txt)">10 events (Jan 2025 - Jul 2025)</td><td style="padding:5px 10px;border:1px solid var(--bdr);text-align:right;font-weight:700;color:var(--red)">3,829 hrs</td><td style="padding:5px 10px;border:1px solid var(--bdr);text-align:right;font-weight:700;color:var(--red)">2,338 MT</td></tr>
+          </tbody>
+        </table>
+
+        <strong>2. ASSEMBLY HOLDS</strong><br>
+        Between April 2025 and September 2025, <strong>349 steel members</strong> were placed on assembly hold following DLF drawing revisions. All holds have since been resolved (latest release: 3 October 2025). The holds caused production disruption in Phases 1 through 8 across both DT-05 and DT-07 zones. 5 members were cancelled (deleted by DLF after being held).<br><br>
+
+        JSSL reserves all rights in connection with the above and will raise formal variation claims for recoverable costs in accordance with the contract.<br><br>
+
+        For JSW Severfield Structures Ltd<br>
+        Ajay Kumar Singh - Project Manager - C229
+      </div>
+      <div class="notice-footer">
+        <div class="notice-note">&#9432; Issue this notice to protect JSSL's position</div>
+        <button class="copy-btn" onclick="(function(){var t=document.getElementById('c229-noticeText');var btn=this;try{navigator.clipboard.writeText(t.innerText)}catch(e){}btn.classList.add('copied');btn.innerHTML='&#10003; Copied';setTimeout(function(){btn.classList.remove('copied');btn.innerHTML='&#128203; Copy Notice'},2500);showToast('C229 notice copied - ready to send')}).call(this)">&#128203; Copy Notice</button>
+      </div>
+    </div>
+
+    <div id="c229-sec-timeline" class="sec-hdr"><div class="sec-hdr-title">Timeline of events - how we got here</div></div>
+    <div class="proof-strip">
+      <div class="proof-hdr">
+        <div class="proof-hdr-title">A chronology of DLF City Center delays on C229</div>
+        <div class="proof-hdr-sub">Every date below is documented</div>
+      </div>
+      <div class="proof-body">
+        <div class="proof-timeline">
+          <div class="proof-line"></div>
+          <div class="proof-step">
+            <div class="proof-dot blue"></div>
+            <div class="proof-step-title">December 2024 - Project starts, first MTOs released</div>
+            <div class="proof-step-body">First MTOs (MTO-01, MTO-02, MTO-03) released in December 2024 covering main frame steel for DT-05 and DT-07 zones.</div>
+          </div>
+          <div class="proof-step">
+            <div class="proof-dot amber"></div>
+            <div class="proof-step-title">January 2025 - First change event: column locations revised</div>
+            <div class="proof-step-body">DLF issues the first revision (DCN-1). Column locations, MTO sequences, and orientations are revised. JSSL Design Office absorbs <strong>387 hours</strong> of rework.</div>
+          </div>
+          <div class="proof-step">
+            <div class="proof-dot red"></div>
+            <div class="proof-step-title">March 2025 - Largest single change: 1,968 MT connection revision</div>
+            <div class="proof-step-body">DCN-3 forces a connection revision affecting <strong>1,968 MT</strong> of steel in production - the single largest disruption event on this project. Fabricated beams are revised and some members deleted.</div>
+          </div>
+          <div class="proof-step">
+            <div class="proof-dot amber"></div>
+            <div class="proof-step-title">April 2025 - Assembly holds begin across Phases 1-8</div>
+            <div class="proof-step-body">DLF drawing revisions trigger production holds across multiple phases. <strong>349 members</strong> across DT-05 and DT-07 zones are placed on hold over the following months.</div>
+          </div>
+          <div class="proof-step">
+            <div class="proof-dot blue"></div>
+            <div class="proof-step-title">October 2025 - All holds resolved</div>
+            <div class="proof-step-body">All 349 assembly holds are released by 3 October 2025. 5 members were cancelled by DLF after being placed on hold. Fabrication resumes.</div>
+          </div>
+          <div class="proof-step">
+            <div class="proof-dot blue"></div>
+            <div class="proof-step-title">Today - 26 May 2026 - Evidence documented for variation claim</div>
+            <div class="proof-step-body">3,829 DO hours and 2,338 MT disruption recorded. No formal variation notice yet issued. This page documents the evidence trail for DLF.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">C229 - DLF Office - JSW Severfield Structures Ltd - 26 May 2026</div>
+  </div>
+</div>
+
+<div id="c244-page" style="display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100vh - 116px);background:var(--bg)">
+  <div style="text-align:center;padding:40px;max-width:480px">
+    <div style="font-family:'DM Serif Display',serif;font-size:28px;color:var(--deep);margin-bottom:8px">C244 - Ashoka University</div>
+    <div style="font-size:13px;color:var(--txt3);font-family:'Outfit',sans-serif;margin-bottom:28px;letter-spacing:.05em;text-transform:uppercase;font-weight:600">Data Update Pending</div>
+    <div style="background:var(--white);border:1.5px solid var(--bdr);border-radius:14px;padding:32px 36px;box-shadow:var(--sh2)">
+      <div style="font-size:44px;margin-bottom:14px">&#9203;</div>
+      <div style="font-family:'DM Serif Display',serif;font-size:20px;color:var(--txt);margin-bottom:10px">No data loaded yet</div>
+      <div style="font-size:12.5px;color:var(--txt3);line-height:1.75;font-family:'Outfit',sans-serif">Project data for C244 has not been uploaded to ApexView yet. Once the project files are linked, this page will auto-populate with the full risk register view.</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- MOBILE DRAWER -->
+<div class="mob-drawer" id="mobDrawer">
+  <div class="mob-drawer-overlay" onclick="closeMobDrawer()"></div>
+  <div class="mob-drawer-panel">
+    <div class="mob-drawer-hdr">
+      <div class="mob-drawer-title">ApexView</div>
+      <button class="mob-drawer-close" onclick="closeMobDrawer()">&#10005;</button>
+    </div>
+    <div class="mob-drawer-body">
+      <div class="mob-drawer-section">
+        <div class="mob-drawer-label">Data as of</div>
+        <div class="mob-drawer-val" id="drawerDataDate">26 May 2026</div>
+      </div>
+      <div class="mob-drawer-section">
+        <div class="mob-drawer-label">Today</div>
+        <div class="mob-drawer-val" id="drawerToday">Monday, 18 May 2026</div>
+      </div>
+      <div class="mob-drawer-divider"></div>
+      <div class="mob-drawer-section">
+        <div class="mob-drawer-label">Select Project</div>
+        <div class="mob-proj-opt active" id="mobOpt-C218"
+             onclick="mobSwitchProj('C218','DLF Downtown Ph.2, Mall of India','red',this)">
+          <span class="mob-proj-opt-code">C218</span>
+          <span class="mob-proj-opt-name">DLF Downtown Ph.2, Mall of India</span>
+          <span class="mob-proj-opt-dot" style="background:var(--red)"></span>
+        </div>
+        <div class="mob-proj-opt" id="mobOpt-C244"
+             onclick="mobSwitchProj('C244','Ashoka University','amber',this)">
+          <span class="mob-proj-opt-code">C244</span>
+          <span class="mob-proj-opt-name">Ashoka University</span>
+          <span class="mob-proj-opt-dot" style="background:var(--amber)"></span>
+        </div>
+        <div class="mob-proj-opt" id="mobOpt-C229"
+             onclick="mobSwitchProj('C229','DLF Office','amber',this)">
+          <span class="mob-proj-opt-code">C229</span>
+          <span class="mob-proj-opt-name">DLF Office, Delhi</span>
+          <span class="mob-proj-opt-dot" style="background:var(--amber)"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
+
